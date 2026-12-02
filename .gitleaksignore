@@ -1,0 +1,3 @@
+# RFC 6238 TOTP test vector (base32 of "12345678901234567890"), public and not a secret. It was in
+# desktop/scripts/build-dmg.sh in one 2026-11-12 commit and removed with TOTP (D-17); history only.
+3bfa8e76ae9017a88555c636920caef0da70c1de:desktop/scripts/build-dmg.sh:generic-api-key:24
