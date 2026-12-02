@@ -11,9 +11,9 @@ import { confirmHtml, isConfirming } from './inline.js';
 import { patchChat } from './data.js';
 import { guard } from './errors.js';
 import { attachLabel, docMenuButton, docTitleHtml, renderUploads } from './library.js';
-import { ask } from './thread.js';
+import { ask, search } from './thread.js';
 import { canDictate, startDictation } from './speech.js';
-import { askBlocked } from './settings-flow.js';
+import { askBlocked, searchOnly } from './settings-flow.js';
 
 const composer = $('#composerTpl').content.firstElementChild.cloneNode(true);
 hydrateIcons(composer);
@@ -24,10 +24,14 @@ const micBtn = $('.mic-btn', composer);
 const modelSelect = $('.model-select', composer);
 const statPill = $('.stat-pill', composer);
 const statNote = $('.stat-note', composer);
+const searchPill = $('.search-pill', composer);
 let dictation = null;
 
 /** Whether statute search is on for the open thread (absent means true), or for the next new thread. */
 export const statutesOn = () => (state.chat ? state.chat.statutes ?? true : state.pendingStatutes);
+
+/** Whether Send runs a search-only turn now (rule: `searchOnly` in settings-flow.js). */
+const searchOnlyOn = () => searchOnly(state.features, state.searchOnly);
 
 /** Flips Statutes: saved on the open chat, or kept for the next new thread (sent after createChat). */
 async function toggleStatutes() {
@@ -57,6 +61,11 @@ function renderStatutes() {
   statNote.hidden = !shown || !note;
   statNote.textContent = note;
   statPill.setAttribute('aria-pressed', String(statutesOn()));
+  const forced = askBlocked(state.features);
+  searchPill.hidden = !shown;
+  searchPill.disabled = forced;
+  searchPill.title = forced ? 'No working Claude key: questions return matching laws and decisions without an AI summary.' : 'Show matching laws and decisions without an AI summary (no credits used).';
+  searchPill.setAttribute('aria-pressed', String(searchOnlyOn()));
 }
 
 /** The attachment ids of the open thread, or of the next new thread. */
@@ -79,7 +88,7 @@ export async function setDocIds(ids) {
 const autosize = () => {
   ta.style.height = 'auto';
   ta.style.height = `${Math.min(ta.scrollHeight, 240)}px`;
-  $('.send', composer).disabled = state.busy || !ta.value.trim() || askBlocked(state.features);
+  $('.send', composer).disabled = state.busy || !ta.value.trim() || (askBlocked(state.features) && !searchOnlyOn());
 };
 
 /**
@@ -172,6 +181,7 @@ micBtn.onclick = toggleDictation;
 modelSelect.onchange = () => { state.model = modelSelect.value; };
 plusBtn.onclick = () => setPop(pop.hidden);
 statPill.onclick = guard(toggleStatutes);
+searchPill.onclick = () => { state.searchOnly = !state.searchOnly; renderComposer(); };
 $('.pop-upload', composer).onclick = () => $('.fileInput', composer).click();
 pop.addEventListener('change', (e) => {
   const box = e.target.closest('[data-attach-id]');
@@ -198,8 +208,9 @@ composer.addEventListener('keydown', (e) => {
 composer.onsubmit = (e) => {
   e.preventDefault();
   const text = ta.value.trim();
-  if (!text || state.busy || askBlocked(state.features)) return;
+  const searching = searchOnlyOn();
+  if (!text || state.busy || (askBlocked(state.features) && !searching)) return;
   stopDictation();
   ta.value = ''; autosize(); setPop(false);
-  ask(text);
+  (searching ? search : ask)(text);
 };

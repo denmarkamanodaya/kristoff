@@ -162,6 +162,15 @@ export const createChat = (docIds) => call('create_chat', { docIds });
 /** `get_chat {chatId}` → `{ chat, messages }`. */
 export const getChat = (chatId) => call('get_chat', { chatId });
 
+/**
+ * `search_offline {chatId, text}` → `{ message }` (phase 9): the shell searches the laws and
+ * decisions on this Mac with no Claude key, and stores the question and the result list as a turn.
+ * @param chatId - Chat id.
+ * @param text - The question, 1..8000 chars.
+ * @returns The stored answer message (`stopReason: "search_only"`).
+ */
+export const searchOffline = (chatId, text) => call('search_offline', { chatId, text });
+
 /** `update_chat {chatId, patch}` → `{ chat }`. */
 export const updateChat = (chatId, patch) => call('update_chat', { chatId, patch });
 

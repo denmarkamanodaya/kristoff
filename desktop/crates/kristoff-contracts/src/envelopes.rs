@@ -142,6 +142,14 @@ pub struct ChatWithMessagesResponse {
     pub messages: Vec<MessageDto>,
 }
 
+/// `search_offline`: the stored search-only answer (phase 9).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct SearchResponse {
+    /// The assistant message: the result list with its citations.
+    pub message: MessageDto,
+}
+
 /// `get_usage`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

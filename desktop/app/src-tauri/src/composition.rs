@@ -25,6 +25,7 @@ use kristoff_core::usecases::docs::LibraryDeps;
 use kristoff_core::usecases::keys::{self, KeyStatus};
 use kristoff_core::usecases::processing::{self, ProcessingDeps};
 use kristoff_core::usecases::projects::ProjectDeps;
+use kristoff_core::usecases::search::SearchDeps;
 use kristoff_core::usecases::settings::ConfigSource;
 use kristoff_core::usecases::upload::UploadDeps;
 use std::path::Path;
@@ -233,6 +234,18 @@ impl Composition {
             },
             key_configured: self.ai_ready(),
         })
+    }
+
+    /// The search-only deps (phase 9): the law and case indexes, no model and no key.
+    #[must_use]
+    pub fn search(&self) -> SearchDeps<'_> {
+        SearchDeps {
+            chats: &self.store,
+            ids: self.ids.as_ref(),
+            clock: self.clock.as_ref(),
+            law: self.law_search(),
+            cases: self.case_search(),
+        }
     }
 
     /// The chat deps.

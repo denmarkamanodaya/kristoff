@@ -102,6 +102,7 @@ pub fn run() -> Result<(), tauri::Error> {
             commands::chats::delete_chat,
             commands::ask::ask,
             commands::ask::cancel_ask,
+            commands::search::search_offline,
             commands::viewer::open_doc,
             commands::viewer::open_external,
         ])

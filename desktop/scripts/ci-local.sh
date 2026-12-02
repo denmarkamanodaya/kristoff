@@ -62,6 +62,7 @@ fi
 # needs data/phcases.db (kristoff-ingest --cases-out), so it runs only when it exists.
 if [ -f data/phcases.db ] && [ -f data/model/model.safetensors ]; then
   gate "case index contract (real db)" cargo test -p kristoff-law --test case_contract -- --ignored
+  gate "search-only (real db)" cargo test -p kristoff-app --test search_offline -- --ignored
 else
   skip "case index contract (real db)" "desktop/data/phcases.db or the model is not built"
 fi

@@ -8,7 +8,7 @@ globalThis.fetch = async () => { fetches += 1; throw new Error('no network in th
 const api = await import('../services/api.js');
 
 test('the desktop-only key and settings functions reject UNSUPPORTED on the web, with no fetch', async () => {
-  for (const name of ['getKeyStatus', 'setApiKey', 'removeApiKey', 'getSettings', 'updateSettings']) {
+  for (const name of ['getKeyStatus', 'setApiKey', 'removeApiKey', 'getSettings', 'updateSettings', 'searchOffline']) {
     const err = await api[name]('x').catch((e) => e);
     assert.ok(err instanceof api.ApiError, name);
     assert.equal(err.code, 'UNSUPPORTED', name);

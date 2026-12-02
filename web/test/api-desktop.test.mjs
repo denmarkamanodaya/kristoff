@@ -66,6 +66,7 @@ test('every request function sends its command name and camelCase args, null for
     [() => api.getChat('c1'), 'get_chat', { chatId: 'c1' }],
     [() => api.updateChat('c1', { pinned: true }), 'update_chat', { chatId: 'c1', patch: { pinned: true } }],
     [() => api.deleteChat('c1'), 'delete_chat', { chatId: 'c1' }],
+    [() => api.searchOffline('c1', 'RA 9262'), 'search_offline', { chatId: 'c1', text: 'RA 9262' }],
     [() => api.getUsage(), 'get_usage', {}],
     [() => api.openDoc('d1'), 'open_doc', { docId: 'd1', part: null, page: null }],
     [() => api.openDoc('d1', 2, 37), 'open_doc', { docId: 'd1', part: 2, page: 37 }],

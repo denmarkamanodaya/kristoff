@@ -134,6 +134,10 @@ export const removeApiKey = desktopOnly;
 export const getSettings = desktopOnly;
 /** Desktop-only (`update_settings`); rejects `UNSUPPORTED` on the web. */
 export const updateSettings = desktopOnly;
+/** Desktop-only (`search_offline`, phase 9); rejects `UNSUPPORTED` on the web. */
+export const searchOffline = async () => {
+  throw new ApiError('UNSUPPORTED', 'Search only is available only in the desktop app.');
+};
 
 export const verifyCode = (code) => request('POST', '/v1/auth/verify', { body: { code }, auth: false });
 

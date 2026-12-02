@@ -97,7 +97,7 @@ function fillAnswer(el, a, final) {
   el.answer = a;
   $('.meta-line', el).innerHTML = final
     ? (a.durationMs != null ? esc(finishedIn(a.durationMs)) : '')
-    : '<span class="dots"><i></i><i></i><i></i></span>Reading your documents…';
+    : `<span class="dots"><i></i><i></i><i></i></span>${esc(a.pending ?? 'Reading your documents…')}`;
   $('.search-line', el).innerHTML = searchLineHtml(a.searches);
   $('.answer', el).innerHTML = a.text ? renderAnswerHtml(a.text, a.citations) : '';
   $('.answer', el).classList.toggle('cursor', !final);
@@ -138,44 +138,76 @@ export function renderThread() {
   requestAnimationFrame(() => { $('#thread').scrollTop = $('#thread').scrollHeight; });
 }
 
-/**
- * Asks a question in the open chat (creating it first on home) and streams the answer.
- * @param text - The question, 1..8000 chars.
- */
-export async function ask(text) {
-  state.busy = true;
-  if (!state.chat) {
-    try {
-      let { chat } = await api.createChat(state.pendingDocIds);
-      // Chat.statutes defaults to true; send the draft's choice only when it differs (desktop only).
-      if (state.features?.statutes && state.pendingStatutes !== (chat.statutes ?? true)) {
-        ({ chat } = await api.updateChat(chat.id, { statutes: state.pendingStatutes }));
-      }
-      state.chat = { ...chat, messages: [], title: text.slice(0, 60) };
-      state.pendingDocIds = []; state.threadTab = 'answer';
-      show('thread');
-    } catch (err) {
-      state.busy = false;
-      handleError(err);
-      return;
+/** Opens the chat for a first question on home (applying the draft's Statutes choice); false on failure. */
+async function ensureChat(text) {
+  if (state.chat) return true;
+  try {
+    let { chat } = await api.createChat(state.pendingDocIds);
+    // Chat.statutes defaults to true; send the draft's choice only when it differs (desktop only).
+    if (state.features?.statutes && state.pendingStatutes !== (chat.statutes ?? true)) {
+      ({ chat } = await api.updateChat(chat.id, { statutes: state.pendingStatutes }));
     }
+    state.chat = { ...chat, messages: [], title: text.slice(0, 60) };
+    state.pendingDocIds = []; state.threadTab = 'answer';
+    show('thread');
+    return true;
+  } catch (err) {
+    state.busy = false;
+    handleError(err);
+    return false;
   }
+}
+
+/** Adds the question bubble and an empty answer (with its waiting line) to the open chat. */
+function startTurn(text, pending) {
   const chat = state.chat;
   const q = { role: 'user', text };
-  let a = { role: 'assistant', text: '', citations: [], usage: null, followUps: [], durationMs: null, searches: [] };
+  const a = { role: 'assistant', text: '', citations: [], usage: null, followUps: [], durationMs: null, searches: [], pending };
   chat.messages.push(q);
   const el = turnEl(q);
   $('#turns').append(el);
   streamingEl = el;
   fillAnswer(el, a, false);
   $('#thread').scrollTop = $('#thread').scrollHeight;
+  return { chat, el, a };
+}
+
+/** Paints the final answer, stores it in state and refreshes the thread, list and usage. */
+function endTurn({ chat, el }, a) {
+  streamingEl = null;
+  if (!a.text) a.text = '_(no answer)_';
+  fillAnswer(el, a, true);
+  chat.messages.push(a);
+  state.busy = false;
+  if (state.chat === chat) { renderSourcesView(); renderThreadHead(); }
+  refreshThreads().catch(handleError);
+  renderUsage().catch(handleError);
+}
+
+/** The error line of a failed turn, offering Settings for a key error and a search-only retry. */
+function failureHtml(err, retryable) {
+  let html = `\n\n<span class="error">Error: ${esc(messageFor(err))}</span>`;
+  if (isKeyError(err)) html += ' <button type="button" class="link-btn" data-open-settings>Open Settings</button>';
+  if (retryable && state.features?.statutes) html += ' <button type="button" class="link-btn" data-search-instead>Search laws instead (no credits)</button>';
+  return html;
+}
+
+/**
+ * Asks a question in the open chat (creating it first on home) and streams the answer.
+ * @param text - The question, 1..8000 chars.
+ */
+export async function ask(text) {
+  state.busy = true;
+  if (!(await ensureChat(text))) return;
+  const turn = startTurn(text, 'Reading your documents…');
+  let { a } = turn;
   let pending = false; let finished = false;
   const paint = () => {
     if (pending) return; pending = true;
-    requestAnimationFrame(() => { pending = false; if (!finished) fillAnswer(el, a, false); });
+    requestAnimationFrame(() => { pending = false; if (!finished) fillAnswer(turn.el, a, false); });
   };
   try {
-    const done = await api.askStream(chat.id, text, {
+    const done = await api.askStream(turn.chat.id, text, {
       model: state.model,
       onText: (t) => { a.text += t; paint(); },
       onCitation: (c) => { a.citations.push(c); a.text += ` [${c.n}]`; paint(); },
@@ -184,23 +216,35 @@ export async function ask(text) {
     });
     a = { ...done.message, searches: a.searches }; // persisted message is the source of truth; searches are live-only
   } catch (err) {
-    a.text += `\n\n<span class="error">Error: ${esc(messageFor(err))}</span>`;
+    a.text += failureHtml(err, true);
     if (isKeyError(err)) {
-      a.text += ' <button type="button" class="link-btn" data-open-settings>Open Settings</button>';
       state.features = { ...state.features, aiReady: false }; // the key is gone or rejected: gate Send until it works
       renderComposer();
     }
     if (err?.code === 'CHAT_NOT_FOUND') refreshThreads().catch(handleError);
   } finally {
     finished = true;
-    streamingEl = null;
-    if (!a.text) a.text = '_(no answer)_';
-    fillAnswer(el, a, true);
-    chat.messages.push(a);
-    state.busy = false;
-    if (state.chat === chat) { renderSourcesView(); renderThreadHead(); }
-    refreshThreads().catch(handleError);
-    renderUsage().catch(handleError);
+    endTurn(turn, a);
+  }
+}
+
+/**
+ * Search-only turn (phase 9): the laws and decisions on this Mac that match, as cited cards, with
+ * no Claude key and no AI summary. The shell stores the question and the result list.
+ * @param text - The question, 1..8000 chars.
+ */
+export async function search(text) {
+  state.busy = true;
+  if (!(await ensureChat(text))) return;
+  const turn = startTurn(text, 'Searching laws and decisions on this Mac…');
+  let { a } = turn;
+  try {
+    ({ message: a } = await api.searchOffline(turn.chat.id, text));
+  } catch (err) {
+    a.text += failureHtml(err, false);
+    if (err?.code === 'CHAT_NOT_FOUND') refreshThreads().catch(handleError);
+  } finally {
+    endTurn(turn, a);
   }
 }
 
@@ -247,6 +291,7 @@ $('#turns').addEventListener('click', (e) => {
     $('.srcs-toggle', el)?.focus();
     return;
   }
+  if (e.target.closest('[data-search-instead]')) { if (!state.busy) search(el.qText); return; }
   const fu = e.target.closest('[data-followup]');
   if (fu && !state.busy) ask(fu.dataset.followup);
 });
