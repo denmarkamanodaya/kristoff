@@ -135,6 +135,14 @@ pub fn ask<'a>(text: &'a str, model: Option<&'a str>) -> AppResult<(&'a str, Opt
     Ok((text, model))
 }
 
+/// `search_offline {text}`: text 1..8000, the same bound as a question.
+///
+/// # Errors
+/// `VALIDATION_FAILED` outside it.
+pub fn search(text: &str) -> AppResult<&str> {
+    bounded(text, MAX_QUESTION, "text")
+}
+
 /// `projectId`: null ungroups, a string moves; absent stays `None` (with `#[serde(default)]`).
 fn project_change<'de, D: Deserializer<'de>>(d: D) -> Result<Option<ProjectChange>, D::Error> {
     let raw = Option::<String>::deserialize(d)?;

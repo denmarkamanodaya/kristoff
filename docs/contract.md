@@ -364,6 +364,7 @@ it replaces.
 | `get_usage` | `{}` | `{ today: Usage, total: Usage }` | — | `GET /v1/usage` |
 | `ask` | `{ chatId, text, model: string \| null, onEvent: Channel<AskEvent> }` | `null`, after the last event is sent | pre-stream: `VALIDATION_FAILED`, `CHAT_NOT_FOUND`, `DOC_NOT_FOUND`, `KEY_MISSING` (not counted against the cap), `DAILY_CAP_REACHED`, `AI_DISABLED`; an `error` event carries `KEY_INVALID` when Anthropic answers 401 | `POST {STREAM_URL}/v1/chats/{id}/ask` |
 | `cancel_ask` | `{ chatId }` | `null` | — | (client abort) |
+| `search_offline` | `{ chatId, text: 1..8000 }` | `{ message }`: the stored assistant message. The shell stores the question, then searches the bundled indexes (up to 8 law provisions, then up to 5 SC decisions; decisions first when `text` names a G.R. number) and stores one numbered, cited line per match, or a no-results line. `stopReason: "search_only"`, `model` and `usage` null. No Claude key, network or daily cap is used (phase 9) | `VALIDATION_FAILED`, `CHAT_NOT_FOUND` | (desktop only) |
 | `open_external` | `{ url }` | `null` | `VALIDATION_FAILED` (not `https:` or host not allowlisted; Phase 8 added `console.anthropic.com` and `huggingface.co`) | (`window.open`) |
 
 `AskEvent` is `{ event, data }`, where `event` and `data` are exactly the SSE event name and its JSON data from

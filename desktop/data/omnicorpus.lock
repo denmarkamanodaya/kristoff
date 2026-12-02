@@ -1,0 +1,4 @@
+# dataset: mongramosjr/philippine-omnicorpus
+# revision: bb0626ce527b159a32a6baefabee0ea1e0e01d2f
+# Recreated 2026-12-02 from fetch-dataset.sh and the phlaws.db/phcases.db meta omni_revision; the
+# parquet sha256 lines were lost with the 2026-11-14 local clone (re-add them on the next fetch).

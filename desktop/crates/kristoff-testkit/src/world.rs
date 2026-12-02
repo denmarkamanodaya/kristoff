@@ -12,6 +12,7 @@ use kristoff_core::usecases::chats::ChatDeps;
 use kristoff_core::usecases::docs::LibraryDeps;
 use kristoff_core::usecases::processing::ProcessingDeps;
 use kristoff_core::usecases::projects::ProjectDeps;
+use kristoff_core::usecases::search::SearchDeps;
 use kristoff_core::usecases::upload::UploadDeps;
 
 /// The instant every world starts at: 2026-11-12T01:00:00.000Z.
@@ -133,14 +134,8 @@ impl World {
             docs: &self.store,
             model: &self.model,
             follow_ups: &self.follow_ups,
-            law: self
-                .law
-                .as_ref()
-                .map(|l| l as &dyn kristoff_core::ports::LawSearch),
-            cases: self
-                .cases
-                .as_ref()
-                .map(|c| c as &dyn kristoff_core::ports::CaseSearch),
+            law: self.law_port(),
+            cases: self.case_port(),
             meter: &self.store,
             ids: &self.ids,
             clock: &self.clock,
@@ -152,6 +147,30 @@ impl World {
             },
             key_configured: self.key_configured,
         }
+    }
+
+    /// The search-only deps (phase 9): the same law and case indexes as [`World::ask`].
+    #[must_use]
+    pub fn search(&self) -> SearchDeps<'_> {
+        SearchDeps {
+            chats: &self.store,
+            ids: &self.ids,
+            clock: &self.clock,
+            law: self.law_port(),
+            cases: self.case_port(),
+        }
+    }
+
+    fn law_port(&self) -> Option<&dyn kristoff_core::ports::LawSearch> {
+        self.law
+            .as_ref()
+            .map(|l| l as &dyn kristoff_core::ports::LawSearch)
+    }
+
+    fn case_port(&self) -> Option<&dyn kristoff_core::ports::CaseSearch> {
+        self.cases
+            .as_ref()
+            .map(|c| c as &dyn kristoff_core::ports::CaseSearch)
     }
 
     /// The upload deps.

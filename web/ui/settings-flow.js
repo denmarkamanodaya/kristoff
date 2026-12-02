@@ -64,6 +64,16 @@ export const shouldOnboard = (features, status) => features?.aiReady === false &
 /** Whether asking is blocked until a key works (`aiReady` absent means a build without BYOK: not blocked). */
 export const askBlocked = (features) => features?.aiReady === false;
 
+/**
+ * Whether Send runs a search-only turn (phase 9): only with the law index (`features.statutes`),
+ * when the user chose it, and always while no Claude key works, so research still works without
+ * credits.
+ * @param features - Config features.
+ * @param chosen - The composer's Search only choice.
+ * @returns True for a search-only turn.
+ */
+export const searchOnly = (features, chosen) => features?.statutes === true && (chosen === true || askBlocked(features));
+
 /** Error codes that mean "fix your key in Settings". */
 const KEY_CODES = new Set(['KEY_MISSING', 'KEY_INVALID']);
 

@@ -3,11 +3,13 @@
 
 pub mod ask;
 pub mod attachments;
+mod chat_turn;
 pub mod chats;
 pub mod docs;
 pub mod keys;
 pub mod processing;
 pub mod projects;
+pub mod search;
 pub mod settings;
 pub mod upload;
 pub mod viewer;

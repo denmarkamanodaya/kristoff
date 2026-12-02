@@ -10,11 +10,12 @@ use crate::domain::model_request::{AnswerEnd, ModelRequest};
 use crate::domain::model_turns::build_model_turns;
 use crate::error::{AppError, AppResult, ErrorCode};
 use crate::limits::{FOLLOW_UP_ANSWER_CHARS, MAX_MESSAGE_TEXT};
-use crate::model::{Citation, Message, Role, Usage};
+use crate::model::{Citation, Message, Usage};
 use crate::ports::{
     AnswerModel, AnswerSink, CancelSignal, CaseSearch, ChatStore, Clock, DocStore,
     FollowUpSuggester, IdGenerator, LawSearch, UsageMeter,
 };
+use crate::usecases::chat_turn::{self, TurnDeps};
 use crate::util::text::truncate_utf16;
 use crate::util::time::{seconds_until_next_utc_day, utc_day};
 
@@ -61,6 +62,17 @@ pub struct AskDeps<'a> {
     pub config: AskConfig<'a>,
     /// A Claude API key is saved (Phase 8); without one, asking fails with `KEY_MISSING`.
     pub key_configured: bool,
+}
+
+impl AskDeps<'_> {
+    /// The ports that storing the question needs.
+    fn turn(&self) -> TurnDeps<'_> {
+        TurnDeps {
+            chats: self.chats,
+            ids: self.ids,
+            clock: self.clock,
+        }
+    }
 }
 
 /// One question: the chat, its text and the model the client chose (`None` = the default).
@@ -147,7 +159,7 @@ pub fn ask(
     let history = deps
         .chats
         .recent_messages(chat_id, deps.config.max_history_turns.max(1))?;
-    store::store_question(deps, &chat, question.text, history.is_empty())?;
+    chat_turn::store_question(deps.turn(), &chat, question.text, history.is_empty())?;
     let request = ModelRequest {
         model,
         max_tokens: deps.config.max_tokens,
@@ -181,20 +193,4 @@ pub fn ask(
 /// The stored text: the streamed text plus the note, capped at 200,000 UTF-16 units.
 fn final_text(text: &str, note: &str) -> String {
     truncate_utf16(&format!("{text}{note}"), MAX_MESSAGE_TEXT).to_owned()
-}
-
-/// A stored message with the fields every message shares.
-fn message(id: String, role: Role, text: String, at_ms: i64) -> Message {
-    Message {
-        id,
-        role,
-        text,
-        citations: vec![],
-        usage: None,
-        model: None,
-        stop_reason: None,
-        at_ms,
-        duration_ms: None,
-        follow_ups: vec![],
-    }
 }

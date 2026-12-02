@@ -32,6 +32,7 @@
     "allow-get-usage",
     "allow-ask",
     "allow-cancel-ask",
+    "allow-search-offline",
     "allow-open-doc",
     "allow-open-external"
   ]

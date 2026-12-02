@@ -2,7 +2,16 @@
 // services/prefs.js (LexPH rename).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CAP_BOUNDS, askBlocked, checkDailyCap, checkKeyInput, isKeyError, keyErrorText, keyLine, shouldOnboard } from '../ui/settings-flow.js';
+import { CAP_BOUNDS, askBlocked, checkDailyCap, checkKeyInput, isKeyError, keyErrorText, keyLine, searchOnly, shouldOnboard } from '../ui/settings-flow.js';
+
+test('search only turns on by itself when no key works, and needs the law index', () => {
+  assert.equal(searchOnly({ statutes: true, aiReady: false }, false), true);
+  assert.equal(searchOnly({ statutes: true, aiReady: true }, false), false);
+  assert.equal(searchOnly({ statutes: true, aiReady: true }, true), true);
+  assert.equal(searchOnly({ statutes: true }, false), false);
+  assert.equal(searchOnly({ statutes: false, aiReady: false }, true), false);
+  assert.equal(searchOnly(undefined, true), false);
+});
 
 test('the key line shows the masked hint, a bare tick, or no key', () => {
   assert.equal(keyLine({ configured: true, hint: 'ab12' }), 'sk-ant-…ab12 ✓');

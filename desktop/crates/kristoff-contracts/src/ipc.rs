@@ -28,6 +28,7 @@ pub const COMMANDS: &[&str] = &[
     "get_usage",
     "ask",
     "cancel_ask",
+    "search_offline",
     "open_doc",
     "open_external",
 ];

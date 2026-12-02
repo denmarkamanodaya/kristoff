@@ -4,7 +4,7 @@
 //! units. Desktop adds `kind`, `sourceUrl` for statutes and decisions, and `\r\n` → `\n` in the
 //! quote (spike S4). A cited `search_result` is a law or a case by the tool that produced it.
 
-use crate::domain::model_request::{AttachedDoc, CitationSource};
+use crate::domain::model_request::{AttachedDoc, CitationSource, SearchResult};
 use crate::limits::{MAX_DOC_TITLE, MAX_QUOTE};
 use crate::model::{Citation, CitationKind};
 use crate::util::text::truncate_utf16;
@@ -59,6 +59,13 @@ pub fn map_citation(
             doc_citation(n, doc, document_title.as_deref(), cited_text)
         }
     }
+}
+
+/// Numbers a law or decision found by a search without the model (search-only mode, phase 9),
+/// with the same title and quote caps as a cited `search_result`.
+#[must_use]
+pub fn found_citation(n: u32, kind: CitationKind, result: &SearchResult) -> Citation {
+    result_citation(n, kind, &result.source, (&result.title, &result.text))
 }
 
 fn result_citation(
