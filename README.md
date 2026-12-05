@@ -7,7 +7,7 @@ questions with clickable citations to the exact law, decision or page.
 No model was trained. LexPH is retrieval plus Claude: it finds the relevant passages locally, then
 Claude answers only from those passages and cites them.
 
-![LexPH home screen](docs/screenshots/home.png)
+![LexPH home screen (release DMG build)](docs/screenshots/home.png)
 
 ## What it does
 
@@ -46,6 +46,11 @@ may be missing. Always verify against the SC E-Library, Lawphil or the Official 
 Apple Silicon Mac (M1 or newer), macOS 14 or later. The DMG (about 1.4 GB) is shared directly, not
 through GitHub. Step-by-step instructions, including the first-open steps for an app that is not
 notarised: [`docs/desktop/install-guide.md`](docs/desktop/install-guide.md).
+
+On first launch LexPH asks you to connect your Claude account. You can close that and use Search
+only, or paste your own Claude API key.
+
+![First launch: Connect your Claude account](docs/screenshots/first-launch.png)
 
 Add your own Claude API key in **Settings**. It is kept in the macOS Keychain and sent only to
 Anthropic. **Daily question limit** is a safety brake on your own bill.
