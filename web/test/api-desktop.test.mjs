@@ -138,7 +138,7 @@ test('uploadFile sends a 20 MiB file as 8 MiB raw chunks with doc id and offset 
   bytes[8 * MiB] = 7; // first byte of chunk 2, to prove the slice boundaries
   const file = new File([bytes], 'a.pdf', { type: 'application/pdf' });
   const progress = [];
-  const result = await api.uploadFile('kristoff-upload://01DOC', { 'Content-Type': 'application/pdf' }, file, (f) => progress.push(f));
+  const result = await api.uploadFile('lexph-upload://01DOC', { 'Content-Type': 'application/pdf' }, file, (f) => progress.push(f));
   assert.equal(result, undefined);
   assert.deepEqual(
     calls.map((c) => [c.cmd, c.args.byteLength, c.opts]),
@@ -153,13 +153,13 @@ test('uploadFile sends a 20 MiB file as 8 MiB raw chunks with doc id and offset 
   assert.deepEqual(progress, [0.4, 0.8, 1]);
 });
 
-test('uploadFile rejects a non kristoff-upload URL and stops on the first failed chunk', async () => {
+test('uploadFile rejects a non lexph-upload URL and stops on the first failed chunk', async () => {
   const file = new File([new Uint8Array(10)], 'a.pdf');
   assert.equal((await api.uploadFile('https://s3/x', {}, file).catch((e) => e)).code, 'UPLOAD_FAILED');
   assert.equal(calls.length, 0);
   reply = () => Promise.reject({ code: 'UPLOAD_INVALID', message: 'Size mismatch', retryAfter: null });
   const big = new File([new Uint8Array(9 * 1024 * 1024)], 'a.pdf');
-  const err = await api.uploadFile('kristoff-upload://d1', {}, big).catch((e) => e);
+  const err = await api.uploadFile('lexph-upload://d1', {}, big).catch((e) => e);
   assert.equal(err.code, 'UPLOAD_INVALID');
   assert.equal(calls.length, 1);
 });

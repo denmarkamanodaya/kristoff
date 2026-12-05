@@ -1,17 +1,17 @@
 //! Live statute + case check (phase-7 exit), IGNORED by default: one Sonnet 5.5 question that needs
 //! both a code provision and a Supreme Court decision, through the real composition over the real
-//! `phlaws.db` and `phcases.db`. The key is read at run time from `KRISTOFF_LIVE_KEY` (never baked
+//! `phlaws.db` and `phcases.db`. The key is read at run time from `LEXPH_LIVE_KEY` (never baked
 //! into the build). Run by hand:
-//! `KRISTOFF_LIVE_KEY=... KRISTOFF_LIVE_REPORT=report.json cargo test -p kristoff-app --test
+//! `LEXPH_LIVE_KEY=... LEXPH_LIVE_REPORT=report.json cargo test -p lexph-app --test
 //! live_cases -- --ignored`.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use std::path::PathBuf;
 
-use kristoff_app::commands::{ask, chats};
-use kristoff_app::composition::Composition;
-use kristoff_app::law::{LawPaths, open_and_install_all};
+use lexph_app::commands::{ask, chats};
+use lexph_app::composition::Composition;
+use lexph_app::law::{LawPaths, open_and_install_all};
 use serde_json::{Value, json};
 
 const QUESTION: &str = "Under the Revised Penal Code, what did Article 335 on rape originally \
@@ -35,10 +35,9 @@ fn cost(usage: &Value) -> f64 {
 
 /// The real composition over both real indexes, warmed, with the key given at run time.
 fn open_app(dir: &std::path::Path, key: &str) -> Composition {
-    let ai =
-        kristoff_app::ai::AiPorts::anthropic(kristoff_anthropic::SharedKey::from(key)).unwrap();
-    let secrets = Box::new(kristoff_testkit::fakes::MemorySecretStore::holding(key));
-    let clock = Box::new(kristoff_adapters::system::SystemClock);
+    let ai = lexph_app::ai::AiPorts::anthropic(lexph_anthropic::SharedKey::from(key)).unwrap();
+    let secrets = Box::new(lexph_testkit::fakes::MemorySecretStore::holding(key));
+    let clock = Box::new(lexph_adapters::system::SystemClock);
     let core = Composition::with_ports(dir, clock, ai, secrets).unwrap();
     let paths = LawPaths {
         db: data().join("phlaws.db"),
@@ -90,13 +89,13 @@ fn summary(events: &[Value]) -> Value {
 #[test]
 #[ignore = "calls the real Claude API (costs money) and needs desktop/data; run by hand"]
 fn one_question_cites_a_code_provision_and_a_decision() {
-    let key = std::env::var("KRISTOFF_LIVE_KEY").expect("KRISTOFF_LIVE_KEY");
+    let key = std::env::var("LEXPH_LIVE_KEY").expect("LEXPH_LIVE_KEY");
     let dir = tempfile::tempdir().unwrap();
     let core = open_app(dir.path(), &key);
 
     let report = summary(&ask_sonnet(&core));
 
-    if let Ok(path) = std::env::var("KRISTOFF_LIVE_REPORT") {
+    if let Ok(path) = std::env::var("LEXPH_LIVE_REPORT") {
         std::fs::write(path, serde_json::to_vec_pretty(&report).unwrap()).unwrap();
     }
     let kinds: Vec<_> = report["citations"]

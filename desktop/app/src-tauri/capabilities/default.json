@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Main window: core events and exactly the app's IPC commands (kristoff_contracts::ipc::COMMANDS).",
+  "description": "Main window: core events and exactly the app's IPC commands (lexph_contracts::ipc::COMMANDS).",
   "windows": [
     "main"
   ],

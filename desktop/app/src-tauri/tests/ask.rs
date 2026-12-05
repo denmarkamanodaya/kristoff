@@ -7,18 +7,18 @@
 
 mod support;
 
-use kristoff_app::commands::upload::RawChunk;
-use kristoff_app::commands::{ask, chats, docs, upload};
-use kristoff_core::domain::model_request::{AnswerEnd, CitationSource, FollowUps, ModelEvent};
-use kristoff_core::error::{AppError, ErrorCode};
-use kristoff_testkit::fakes::Script;
-use kristoff_testkit::world::ANSWER_USAGE;
+use lexph_app::commands::upload::RawChunk;
+use lexph_app::commands::{ask, chats, docs, upload};
+use lexph_core::domain::model_request::{AnswerEnd, CitationSource, FollowUps, ModelEvent};
+use lexph_core::error::{AppError, ErrorCode};
+use lexph_testkit::fakes::Script;
+use lexph_testkit::world::ANSWER_USAGE;
 use serde_json::{Value, json};
 use support::TestApp;
 
 /// Uploads, confirms and processes a 3-page PDF; returns its id.
 fn ready_doc(app: &TestApp) -> String {
-    let pdf = kristoff_testkit::pdf::make_pdf(3, |_| 0);
+    let pdf = lexph_testkit::pdf::make_pdf(3, |_| 0);
     let id = docs::create(&app.core, "People v. Cruz.pdf", pdf.len() as u64)
         .unwrap()
         .doc

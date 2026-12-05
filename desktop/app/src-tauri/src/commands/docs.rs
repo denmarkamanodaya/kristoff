@@ -3,14 +3,14 @@
 
 use super::{CommandResult, Shared, blocking};
 use crate::composition::Composition;
-use kristoff_contracts::envelopes::{
+use lexph_contracts::envelopes::{
     DeletedResponse, DocResponse, DocUploadResponse, DocsPageResponse, LinkResponse,
 };
-use kristoff_contracts::requests;
-use kristoff_contracts::shapes::{DocDto, DocStatusDto, UploadHeadersDto};
-use kristoff_core::limits::PDF_CONTENT_TYPE;
-use kristoff_core::usecases::{docs, upload};
-use kristoff_core::util::time::iso_instant;
+use lexph_contracts::requests;
+use lexph_contracts::shapes::{DocDto, DocStatusDto, UploadHeadersDto};
+use lexph_core::limits::PDF_CONTENT_TYPE;
+use lexph_core::usecases::{docs, upload};
+use lexph_core::util::time::iso_instant;
 use std::sync::Arc;
 use tauri::State;
 
@@ -67,7 +67,7 @@ pub fn rename(app: &Composition, doc_id: &str, title: &str) -> CommandResult<Doc
     })
 }
 
-/// The `kristoff://doc/...` link of a ready doc or part.
+/// The `lexph://doc/...` link of a ready doc or part.
 ///
 /// # Errors
 /// `VALIDATION_FAILED`, `DOC_NOT_FOUND`.

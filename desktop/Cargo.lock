@@ -2533,11 +2533,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "kristoff-adapters"
+name = "lexph-adapters"
 version = "0.1.0"
 dependencies = [
- "kristoff-core",
- "kristoff-testkit",
+ "lexph-core",
+ "lexph-testkit",
  "ring",
  "rusqlite",
  "security-framework",
@@ -2547,12 +2547,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "kristoff-anthropic"
+name = "lexph-anthropic"
 version = "0.1.0"
 dependencies = [
- "kristoff-contracts",
- "kristoff-core",
- "kristoff-testkit",
+ "lexph-contracts",
+ "lexph-core",
+ "lexph-testkit",
  "proptest",
  "reqwest",
  "serde",
@@ -2561,17 +2561,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "kristoff-app"
+name = "lexph-app"
 version = "0.1.0"
 dependencies = [
- "kristoff-adapters",
- "kristoff-anthropic",
- "kristoff-contracts",
- "kristoff-core",
- "kristoff-embed",
- "kristoff-law",
- "kristoff-pdf",
- "kristoff-testkit",
+ "lexph-adapters",
+ "lexph-anthropic",
+ "lexph-contracts",
+ "lexph-core",
+ "lexph-embed",
+ "lexph-law",
+ "lexph-pdf",
+ "lexph-testkit",
  "rusqlite",
  "serde",
  "serde_json",
@@ -2581,25 +2581,25 @@ dependencies = [
 ]
 
 [[package]]
-name = "kristoff-contracts"
+name = "lexph-contracts"
 version = "0.1.0"
 dependencies = [
- "kristoff-core",
+ "lexph-core",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "kristoff-core"
+name = "lexph-core"
 version = "0.1.0"
 dependencies = [
- "kristoff-testkit",
+ "lexph-testkit",
  "proptest",
  "ring",
 ]
 
 [[package]]
-name = "kristoff-embed"
+name = "lexph-embed"
 version = "0.1.0"
 dependencies = [
  "candle-core",
@@ -2611,13 +2611,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "kristoff-ingest"
+name = "lexph-ingest"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "kristoff-core",
- "kristoff-embed",
- "kristoff-law",
+ "lexph-core",
+ "lexph-embed",
+ "lexph-law",
  "parquet",
  "proptest",
  "rusqlite",
@@ -2627,31 +2627,31 @@ dependencies = [
 ]
 
 [[package]]
-name = "kristoff-law"
+name = "lexph-law"
 version = "0.1.0"
 dependencies = [
- "kristoff-core",
- "kristoff-embed",
- "kristoff-testkit",
+ "lexph-core",
+ "lexph-embed",
+ "lexph-testkit",
  "rusqlite",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "kristoff-pdf"
+name = "lexph-pdf"
 version = "0.1.0"
 dependencies = [
- "kristoff-core",
- "kristoff-testkit",
+ "lexph-core",
+ "lexph-testkit",
  "lopdf",
 ]
 
 [[package]]
-name = "kristoff-testkit"
+name = "lexph-testkit"
 version = "0.1.0"
 dependencies = [
- "kristoff-core",
+ "lexph-core",
  "lopdf",
 ]
 

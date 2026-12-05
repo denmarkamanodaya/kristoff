@@ -1,4 +1,4 @@
-//! The PDF viewer and outside links: `open_doc` windows, the `kristoff://` scheme (path
+//! The PDF viewer and outside links: `open_doc` windows, the `lexph://` scheme (path
 //! rules, bytes) and the `open_external` host allowlist. Also the request id on failures.
 
 // Test helpers outside #[test] fns: a failed setup must fail the test loudly.
@@ -6,15 +6,15 @@
 
 mod support;
 
-use kristoff_app::commands::upload::RawChunk;
-use kristoff_app::commands::{docs, tag_failure, upload, viewer};
-use kristoff_app::scheme::{reply, response, scheme_path};
+use lexph_app::commands::upload::RawChunk;
+use lexph_app::commands::{docs, tag_failure, upload, viewer};
+use lexph_app::scheme::{reply, response, scheme_path};
 use support::TestApp;
 use tauri::http::{StatusCode, Uri, header};
 
 /// A real one-page PDF (the lopdf splitter reads it during processing).
 fn pdf() -> Vec<u8> {
-    kristoff_testkit::pdf::make_pdf(1, |_| 0)
+    lexph_testkit::pdf::make_pdf(1, |_| 0)
 }
 
 fn ready_doc(app: &TestApp) -> String {
@@ -38,7 +38,7 @@ fn ready_doc(app: &TestApp) -> String {
 fn serves_a_ready_doc_as_a_pdf() {
     let app = TestApp::new();
     let id = ready_doc(&app);
-    let uri: Uri = format!("kristoff://doc/{id}").parse().unwrap();
+    let uri: Uri = format!("lexph://doc/{id}").parse().unwrap();
 
     let answer = response(reply(&app.core, &scheme_path(&uri)));
 
@@ -77,7 +77,7 @@ fn open_doc_targets_a_labelled_window_at_the_page() {
     let window = viewer::doc_window(&app.core, &id, None, Some(3)).unwrap();
 
     assert_eq!(window.label, format!("doc-{id}"));
-    assert_eq!(window.url, format!("kristoff://doc/{id}#page=3"));
+    assert_eq!(window.url, format!("lexph://doc/{id}#page=3"));
     assert_eq!(window.title, "Case");
     let missing = viewer::doc_window(&app.core, "ffffffffffffffff", None, None).unwrap_err();
     assert_eq!(missing.code, "DOC_NOT_FOUND");

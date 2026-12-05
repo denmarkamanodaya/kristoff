@@ -3,9 +3,9 @@
 Goal: a read-only `phlaws.db` built from the Hugging Face dataset, plus a `LawIndex` adapter that
 answers hybrid searches in under 150 ms on an M1.
 
-## 1. Ingest tool (`crates/kristoff-ingest`, a bin, never shipped in the app)
+## 1. Ingest tool (`crates/lexph-ingest`, a bin, never shipped in the app)
 
-`cargo run -p kristoff-ingest --release -- --source desktop/data/source --out desktop/data/phlaws.db`
+`cargo run -p lexph-ingest --release -- --source desktop/data/source --out desktop/data/phlaws.db`
 
 1. **Fetch.** `scripts/fetch-dataset.sh` downloads `laws.parquet` and `articles.parquet` from
    `endomorphosis/ipfs_philippines_laws` at a pinned revision. The revision hash and SHA-256 sums
@@ -52,7 +52,7 @@ The model files come from `scripts/fetch-model.sh`: e5-small safetensors convert
 
 ## 3. Smoke test
 
-- `desktop/crates/kristoff-adapters/tests/law_smoke.rs` runs 20 look-ups from
+- `desktop/crates/lexph-adapters/tests/law_smoke.rs` runs 20 look-ups from
   `contracts/fixtures/law-smoke.json`, for example "Article III Sec. 2 Constitution", "RA 10173
   data privacy", "RA 9262 Sec. 5" and "Labor Code just causes".
 - Each expected answer is a law identifier plus an article label. The test is ignored by default

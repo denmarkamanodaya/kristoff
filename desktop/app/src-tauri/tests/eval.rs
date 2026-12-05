@@ -4,8 +4,8 @@
 //! `desktop/target/eval/report-<date>.json`. It costs about US$1.40 and stops near US$2.
 //!
 //! Run by hand, after `node desktop/scripts/eval-docs-to-pdf.mjs` and with the real key baked:
-//! `cargo test -p kristoff-app --test eval -- --ignored --nocapture`
-//! (`KRISTOFF_PHLAWS_DB` / `KRISTOFF_E5_MODEL_DIR` default to `desktop/data`).
+//! `cargo test -p lexph-app --test eval -- --ignored --nocapture`
+//! (`LEXPH_PHLAWS_DB` / `LEXPH_E5_MODEL_DIR` default to `desktop/data`).
 
 // Test helpers outside #[test] fns: a failed setup must fail the test loudly.
 #![allow(
@@ -22,23 +22,22 @@ use eval_support::claims::{Cite, uncited_statutory_sentences};
 use eval_support::questions::{Question, load};
 use eval_support::recorder::{Recorded, RecordingLaw};
 use eval_support::score::{HAIKU, SONNET, cost, doc_page_cited, summary, target_hits};
-use kristoff_app::commands::upload::RawChunk;
-use kristoff_app::commands::{ask, chats, docs, session, upload};
-use kristoff_app::composition::Composition;
-use kristoff_app::law::{DB_ENV, LawPaths, MODEL_ENV, open_law_index};
-use kristoff_core::model::Usage;
+use lexph_app::commands::upload::RawChunk;
+use lexph_app::commands::{ask, chats, docs, session, upload};
+use lexph_app::composition::Composition;
+use lexph_app::law::{DB_ENV, LawPaths, MODEL_ENV, open_law_index};
+use lexph_core::model::Usage;
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 
-/// The real composition on `dir` with the Claude key given at run time (`KRISTOFF_LIVE_KEY`),
+/// The real composition on `dir` with the Claude key given at run time (`LEXPH_LIVE_KEY`),
 /// kept in memory instead of the Keychain.
 fn live_composition(dir: &std::path::Path) -> Composition {
-    let key = std::env::var("KRISTOFF_LIVE_KEY").expect("KRISTOFF_LIVE_KEY");
+    let key = std::env::var("LEXPH_LIVE_KEY").expect("LEXPH_LIVE_KEY");
     let ai =
-        kristoff_app::ai::AiPorts::anthropic(kristoff_anthropic::SharedKey::from(key.as_str()))
-            .unwrap();
-    let secrets = Box::new(kristoff_testkit::fakes::MemorySecretStore::holding(&key));
-    let clock = Box::new(kristoff_adapters::system::SystemClock);
+        lexph_app::ai::AiPorts::anthropic(lexph_anthropic::SharedKey::from(key.as_str())).unwrap();
+    let secrets = Box::new(lexph_testkit::fakes::MemorySecretStore::holding(&key));
+    let clock = Box::new(lexph_adapters::system::SystemClock);
     Composition::with_ports(dir, clock, ai, secrets).unwrap()
 }
 
@@ -250,8 +249,8 @@ fn eval_every_question_through_the_real_ask_flow() {
             break;
         }
     }
-    let day = kristoff_core::util::time::utc_day(kristoff_core::ports::Clock::now_ms(
-        &kristoff_adapters::system::SystemClock,
+    let day = lexph_core::util::time::utc_day(lexph_core::ports::Clock::now_ms(
+        &lexph_adapters::system::SystemClock,
     ));
     let report =
         json!({ "date": day, "model": MODEL, "summary": summary(&rows), "questions": rows });
@@ -290,9 +289,9 @@ fn saved_cites(row: &Value) -> Option<Vec<Cite>> {
 }
 
 #[test]
-#[ignore = "re-scores a saved report with the current checker; set KRISTOFF_EVAL_REPORT"]
+#[ignore = "re-scores a saved report with the current checker; set LEXPH_EVAL_REPORT"]
 fn rescore_a_saved_report() {
-    let path = std::env::var("KRISTOFF_EVAL_REPORT").expect("KRISTOFF_EVAL_REPORT");
+    let path = std::env::var("LEXPH_EVAL_REPORT").expect("LEXPH_EVAL_REPORT");
     let report: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
     let mut out = Vec::new();
     for row in report["questions"].as_array().unwrap() {

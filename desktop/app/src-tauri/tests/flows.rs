@@ -6,14 +6,14 @@
 
 mod support;
 
-use kristoff_app::commands::upload::RawChunk;
-use kristoff_app::commands::{chats, docs, projects, session, upload};
+use lexph_app::commands::upload::RawChunk;
+use lexph_app::commands::{chats, docs, projects, session, upload};
 use serde_json::{Value, json};
 use support::TestApp;
 
 /// A real two-page PDF (the lopdf splitter reads it during processing).
 fn pdf() -> Vec<u8> {
-    kristoff_testkit::pdf::make_pdf(2, |_| 0)
+    lexph_testkit::pdf::make_pdf(2, |_| 0)
 }
 
 fn raw(doc_id: &str, offset: usize, bytes: &[u8]) -> RawChunk {
@@ -33,7 +33,7 @@ fn upload_pdf(app: &TestApp) -> String {
     let pdf = pdf();
     let created = docs::create(&app.core, "People v. Cruz.pdf", pdf.len() as u64).unwrap();
     let id = created.doc.id.clone();
-    assert_eq!(created.upload_url, format!("kristoff-upload://{id}"));
+    assert_eq!(created.upload_url, format!("lexph-upload://{id}"));
     assert_eq!(
         wire(&created.upload_headers),
         json!({"Content-Type": "application/pdf"})
@@ -71,7 +71,7 @@ fn uploads_confirms_lists_and_links_a_pdf() {
     let pdf = std::fs::read(app.dir.path().join("docs").join(format!("{id}.pdf"))).unwrap();
     assert_eq!(pdf, self::pdf());
     let link = wire(&docs::link(&app.core, &id, None).unwrap());
-    assert_eq!(link["url"], format!("kristoff://doc/{id}"));
+    assert_eq!(link["url"], format!("lexph://doc/{id}"));
     assert_eq!(link["expiresAt"], "2026-11-12T01:05:00.000Z");
 }
 

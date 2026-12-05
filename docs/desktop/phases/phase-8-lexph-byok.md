@@ -5,14 +5,14 @@
 The Phase 7 DMG works and is going to the owner's brother. The owner now wants anyone to be able to
 download and use the app. Today that is blocked by one design choice: **the owner's Claude API key
 is baked into the binary** (`desktop/app/src-tauri/src/lib.rs:20`
-`pub const ANTHROPIC_KEY: &str = env!("KRISTOFF_ANTHROPIC_KEY")`, passed to
+`pub const ANTHROPIC_KEY: &str = env!("LEXPH_ANTHROPIC_KEY")`, passed to
 `Composition::open(data_dir, anthropic_key)` at `composition.rs:51`, which builds `AiPorts::anthropic`
 once at start-up in `ai.rs:34`). A public DMG would hand everyone the owner's key and bill.
 
 Goals, in priority order:
 1. **Each user enters their own Claude API key.** The app must work with no baked key, store the
    key securely, and let the user change or remove it.
-2. **A generic name** in place of "Kristoff": the window title, the UI brand, the bundle name and
+2. **A generic name** in place of "LexPH": the window title, the UI brand, the bundle name and
    identifier, and the docs.
 3. **Shareable distribution:** a DMG that strangers can install, plus a page or release to get it from.
 
@@ -42,7 +42,7 @@ web layer. The web gets only a masked hint (last 4 characters) and a configured 
 flag.
 
 **Code changes** (keeping the existing ports and adapters):
-- `lib.rs`: remove `env!("KRISTOFF_ANTHROPIC_KEY")`. `build.rs`: stop requiring the key. The
+- `lib.rs`: remove `env!("LEXPH_ANTHROPIC_KEY")`. `build.rs`: stop requiring the key. The
   release fake-key check goes, because no key is baked any more.
 - `composition.rs` / `ai.rs`: `AiPorts` becomes **swappable at runtime**: an
   `RwLock<Option<AiPorts>>` filled at start-up from the Keychain, and replaced on save or remove.
@@ -75,7 +75,7 @@ flag.
   folder follows the identifier, so on first launch the app **moves the old
   `~/Library/Application Support/app.kristoff.desktop` data** (threads, PDFs, usage) into the new
   folder. Your brother loses nothing.
-- **Kept on purpose:** internal crate names (`kristoff-core` and the rest) and the repo name. They
+- **Kept on purpose:** internal crate names (`lexph-core` and the rest) and the repo name. They
   are invisible to users, and renaming them is churn.
 
 ## 3. Sharing with friends (your answers: no notarisation, Mac + Claude only)
@@ -145,7 +145,7 @@ paste your key on his Mac. It stays in his Keychain only, never in a public file
 
 **D-24 (lead, 2026-11-13): one shared key slot instead of swapping `AiPorts`.** The plan said
 `RwLock<Option<AiPorts>>`. The build keeps one set of AI ports and gives them a shared key slot
-(`kristoff_anthropic::SharedKey`) that every request reads. Same behaviour, no lifetime juggling in
+(`lexph_anthropic::SharedKey`) that every request reads. Same behaviour, no lifetime juggling in
 the composition, and no rebuild of the HTTP client per key change.
 
 **D-25 (lead, 2026-11-13): uploads wait for a key.** With no key, a confirmed PDF stays in

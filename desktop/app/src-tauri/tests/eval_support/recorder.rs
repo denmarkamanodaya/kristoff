@@ -1,9 +1,9 @@
 //! A `LawSearch` that passes every call to the real index and records it: the tool, its query
 //! and the provisions returned, in rank order (what the model saw).
 
-use kristoff_core::domain::law::{ArticleView, LawFilters, LawHit, LawRef};
-use kristoff_core::error::AppResult;
-use kristoff_core::ports::LawSearch;
+use lexph_core::domain::law::{ArticleView, LawFilters, LawHit, LawRef};
+use lexph_core::error::AppResult;
+use lexph_core::ports::LawSearch;
 use std::sync::{Arc, Mutex, PoisonError};
 
 /// One law tool call as the index saw it.

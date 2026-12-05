@@ -1,33 +1,33 @@
 //! The composition root: builds every adapter once, binds them to the use cases' deps, and holds
 //! the running asks. The only place that reads configuration
-//! (`kristoff_contracts::config`, `model_config`) and loads the user's Claude key from the
+//! (`lexph_contracts::config`, `model_config`) and loads the user's Claude key from the
 //! Keychain into the shared key slot (Phase 8).
 
 use crate::ai::AiPorts;
 use crate::asks::Asks;
-use kristoff_adapters::disk_file_store::DiskFileStore;
-use kristoff_adapters::keychain::KeychainSecretStore;
-use kristoff_adapters::sqlite::SqliteStore;
-use kristoff_adapters::system::{RandomIdGenerator, SystemClock};
-use kristoff_anthropic::SharedKey;
-use kristoff_contracts::config::{DAILY_QUESTION_CAP, MAX_ATTACHED_DOCS, MODEL_IDS, MODEL_LABELS};
-use kristoff_contracts::model_config::MAX_TOKENS;
-use kristoff_core::domain::parts::SplitLimits;
-use kristoff_core::error::AppResult;
-use kristoff_core::limits::MAX_HISTORY_TURNS;
-use kristoff_core::model::Doc;
-use kristoff_core::ports::{
+use lexph_adapters::disk_file_store::DiskFileStore;
+use lexph_adapters::keychain::KeychainSecretStore;
+use lexph_adapters::sqlite::SqliteStore;
+use lexph_adapters::system::{RandomIdGenerator, SystemClock};
+use lexph_anthropic::SharedKey;
+use lexph_contracts::config::{DAILY_QUESTION_CAP, MAX_ATTACHED_DOCS, MODEL_IDS, MODEL_LABELS};
+use lexph_contracts::model_config::MAX_TOKENS;
+use lexph_core::domain::parts::SplitLimits;
+use lexph_core::error::AppResult;
+use lexph_core::limits::MAX_HISTORY_TURNS;
+use lexph_core::model::Doc;
+use lexph_core::ports::{
     CaseSearch, Clock, DocStore, FileStore, IdGenerator, LawSearch, SecretStore,
 };
-use kristoff_core::usecases::ask::{AskConfig, AskDeps};
-use kristoff_core::usecases::chats::ChatDeps;
-use kristoff_core::usecases::docs::LibraryDeps;
-use kristoff_core::usecases::keys::{self, KeyStatus};
-use kristoff_core::usecases::processing::{self, ProcessingDeps};
-use kristoff_core::usecases::projects::ProjectDeps;
-use kristoff_core::usecases::search::SearchDeps;
-use kristoff_core::usecases::settings::ConfigSource;
-use kristoff_core::usecases::upload::UploadDeps;
+use lexph_core::usecases::ask::{AskConfig, AskDeps};
+use lexph_core::usecases::chats::ChatDeps;
+use lexph_core::usecases::docs::LibraryDeps;
+use lexph_core::usecases::keys::{self, KeyStatus};
+use lexph_core::usecases::processing::{self, ProcessingDeps};
+use lexph_core::usecases::projects::ProjectDeps;
+use lexph_core::usecases::search::SearchDeps;
+use lexph_core::usecases::settings::ConfigSource;
+use lexph_core::usecases::upload::UploadDeps;
 use std::path::Path;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -52,7 +52,7 @@ pub struct Composition {
 }
 
 impl Composition {
-    /// Opens the app data under `data_dir` (`kristoff.db`, `docs/`) with the system clock, the
+    /// Opens the app data under `data_dir` (`lexph.db`, `docs/`) with the system clock, the
     /// Anthropic adapters and the Keychain key store.
     ///
     /// # Errors
@@ -81,7 +81,7 @@ impl Composition {
             Err(e) => ai.log.warn("key.load_failed", e.code.as_str()),
         }
         Ok(Self {
-            store: SqliteStore::open(&data_dir.join("kristoff.db"))?,
+            store: SqliteStore::open(&data_dir.join(crate::data_dir::DB_FILE))?,
             files,
             ai,
             secrets,

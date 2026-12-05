@@ -1,4 +1,4 @@
-# Kristoff contract (v1)
+# LexPH contract (v1)
 
 The single source for every route, wire shape, error code, storage key, env key and SSM name. Code imports or is
 tested against this document's fixtures in `contracts/`; nothing restates it by hand (`core/dry.md`).
@@ -6,7 +6,7 @@ Plan: `~/.claude/plans/hey-claude-we-have-gentle-ripple.md`. Stage: `prod` only.
 
 ## Principal
 
-Single owner. The session token's `sub` is the constant owner id `kristoff` (from config `OWNER_ID`, not a literal
+Single owner. The session token's `sub` is the constant owner id `lexph` (from config `OWNER_ID`, not a literal
 in code). Every storage key is scoped by it.
 
 ## Auth flow
@@ -203,7 +203,7 @@ IAM per Lambda: only the table/index actions, bucket prefix and SSM parameters i
   documents are NOT deleted (library stays). Usage counters are untouched. Recovery window = DynamoDB PITR (35 d).
   New Lambda `chats-delete` (timeout 30 s, memory 256 MB); route `DELETE /v1/chats/{id}`; CORS methods add `DELETE`.
 - Dark mode is web-only: a theme toggle (Light / Dark), default Light. The choice is a per-viewer convenience kept in
-  `localStorage` key `kristoff.theme` (values `light|dark`), read/written only by `web/services/prefs.js`, wrapped in
+  `localStorage` key `lexph.theme` (values `light|dark`; the legacy `kristoff.theme` is moved over once), read/written only by `web/services/prefs.js`, wrapped in
   try/catch (falls back to Light). Dark mode redefines the colour tokens under `:root[data-theme="dark"]`; no
   selector duplication. Session tokens are still never stored.
 
@@ -252,7 +252,7 @@ Key `OWNER#<uid>` / `PROJECT#<id>`. Lambdas `projects-list|create|rename|delete`
 - `GET /v1/docs/{id}/link?part=n` (optional) links a part; the web opens the original-page link via the part that
   holds that page.
 
-## Desktop (2026-11-12, Kristoff Desktop Phase 1 §6)
+## Desktop (2026-11-12, LexPH Desktop Phase 1 §6)
 
 Plan: `docs/desktop/plan.md`, `docs/desktop/phases/` (decisions D-8, D-9, D-10).
 
@@ -345,11 +345,11 @@ it replaces.
 | `get_settings` | `{}` | `{ dailyQuestionCap }` | — | (desktop only) |
 | `update_settings` | `{ dailyQuestionCap: int 1..10000 }` | `{ dailyQuestionCap }` | `VALIDATION_FAILED` | (desktop only) |
 | `list_docs` | `{ cursor: string \| null }` | `{ items: Doc[], nextCursor }` | `VALIDATION_FAILED` | `GET /v1/docs` |
-| `create_doc` | `{ fileName, size }` | `{ doc, uploadUrl: "kristoff-upload://<docId>", uploadHeaders }` | `VALIDATION_FAILED` | `POST /v1/docs` |
+| `create_doc` | `{ fileName, size }` | `{ doc, uploadUrl: "lexph-upload://<docId>", uploadHeaders }` | `VALIDATION_FAILED` | `POST /v1/docs` |
 | `upload_chunk` | raw body: one `ArrayBuffer` (≤ 8 MiB); headers `x-doc-id: <docId>`, `x-offset: <byte offset, decimal>` | `{ written }` | `VALIDATION_FAILED`, `DOC_NOT_FOUND`, `UPLOAD_INVALID` | the S3 PUT |
 | `confirm_doc` | `{ docId }` | `{ doc }` | `DOC_NOT_FOUND`, `UPLOAD_INVALID` | `POST /v1/docs/{id}/confirm` |
 | `rename_doc` | `{ docId, title }` | `{ doc }` | `VALIDATION_FAILED`, `DOC_NOT_FOUND` | `PATCH /v1/docs/{id}` |
-| `get_doc_link` | `{ docId, part: int \| null }` | `{ url: "kristoff://doc/<id>[/part-<n>]", expiresAt }` | `DOC_NOT_FOUND` | `GET /v1/docs/{id}/link` |
+| `get_doc_link` | `{ docId, part: int \| null }` | `{ url: "lexph://doc/<id>[/part-<n>]", expiresAt }` | `DOC_NOT_FOUND` | `GET /v1/docs/{id}/link` |
 | `open_doc` | `{ docId, part: int \| null, page: int \| null }` (`page` is 1-based inside that file or part) | `null`; the shell opens its PDF viewer window at that page (D-12: WKWebView refuses `window.open`) | `DOC_NOT_FOUND` | (web: `window.open` + `get_doc_link`) |
 | `delete_doc` | `{ docId }` | `{ deleted: true }` | `DOC_NOT_FOUND` | `DELETE /v1/docs/{id}` |
 | `list_projects` | `{}` | `{ items: Project[] }` | — | `GET /v1/projects` |

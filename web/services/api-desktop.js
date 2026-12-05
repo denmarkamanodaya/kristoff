@@ -6,7 +6,7 @@
 // and allows Tauri IPC only in this file. The desktop app has no sign-in (decision D-17): no token
 // check, `requiresUnlock` is false, and `verifyCode` is a stub kept only for export parity.
 const UPLOAD_CHUNK_BYTES = 8 * 1024 * 1024; // D-8: 8 MiB raw-body chunks
-const UPLOAD_SCHEME = 'kristoff-upload://';
+const UPLOAD_SCHEME = 'lexph-upload://';
 // Tauri does not order Channel messages against the command's own reply, so a `done` sent just
 // before `ask` returns can arrive after it. Wait this long before calling the stream cut off.
 const STREAM_END_GRACE_MS = 2_000;
@@ -126,7 +126,7 @@ export const updateSettings = ({ dailyQuestionCap }) => call('update_settings', 
 /** `list_docs {cursor}` → `{ items: Doc[], nextCursor }`. */
 export const listDocs = (cursor) => call('list_docs', { cursor: cursor || null });
 
-/** `create_doc {fileName, size}` → `{ doc, uploadUrl: "kristoff-upload://<docId>", uploadHeaders }`. */
+/** `create_doc {fileName, size}` → `{ doc, uploadUrl: "lexph-upload://<docId>", uploadHeaders }`. */
 export const createDoc = (fileName, size) => call('create_doc', { fileName, size });
 
 /** `confirm_doc {docId}` → `{ doc }`. */
@@ -135,7 +135,7 @@ export const confirmDoc = (docId) => call('confirm_doc', { docId });
 /** `rename_doc {docId, title}` → `{ doc }`. */
 export const renameDoc = (docId, title) => call('rename_doc', { docId, title });
 
-/** `get_doc_link {docId, part}` → `{ url: "kristoff://doc/<id>[/part-<n>]", expiresAt }` (D-9). */
+/** `get_doc_link {docId, part}` → `{ url: "lexph://doc/<id>[/part-<n>]", expiresAt }` (D-9). */
 export const getDocLink = (docId, part = null) => call('get_doc_link', { docId, part: part || null });
 
 /** `delete_doc {docId}` → `{ deleted: true }`. */
@@ -203,7 +203,7 @@ export const openExternal = (url) => call('open_external', { url }, { auth: fals
 
 /**
  * Sends a file to the shell in 8 MiB raw-body chunks (D-8); same contract as api.js `uploadFile`.
- * @param uploadUrl - `kristoff-upload://<docId>` from `createDoc`.
+ * @param uploadUrl - `lexph-upload://<docId>` from `createDoc`.
  * @param uploadHeaders - Ignored on desktop (the shell pins the type itself).
  * @param file - The File to send.
  * @param onProgress - Called with a fraction 0..1 after each chunk.

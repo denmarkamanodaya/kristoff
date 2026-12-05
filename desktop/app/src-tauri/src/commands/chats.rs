@@ -3,12 +3,12 @@
 
 use super::{CommandResult, Shared, blocking};
 use crate::composition::Composition;
-use kristoff_contracts::envelopes::{
+use lexph_contracts::envelopes::{
     ChatResponse, ChatWithMessagesResponse, ChatsPageResponse, DeletedResponse,
 };
-use kristoff_contracts::requests::{self, ChatPatchRequest};
-use kristoff_contracts::shapes::{ChatDto, ChatSummaryDto, MessageDto};
-use kristoff_core::usecases::chats;
+use lexph_contracts::requests::{self, ChatPatchRequest};
+use lexph_contracts::shapes::{ChatDto, ChatSummaryDto, MessageDto};
+use lexph_core::usecases::chats;
 use tauri::State;
 
 /// One page of chats.

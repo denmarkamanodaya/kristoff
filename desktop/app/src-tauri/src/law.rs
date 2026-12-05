@@ -10,17 +10,17 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
-use kristoff_core::error::{AppError, AppResult, ErrorCode};
-use kristoff_core::ports::{CaseSearch, LawSearch};
-use kristoff_embed::{CandleEmbedder, DevicePreference};
-use kristoff_law::{CaseIndex, LawIndex, QueryEmbedder};
+use lexph_core::error::{AppError, AppResult, ErrorCode};
+use lexph_core::ports::{CaseSearch, LawSearch};
+use lexph_embed::{CandleEmbedder, DevicePreference};
+use lexph_law::{CaseIndex, LawIndex, QueryEmbedder};
 
 /// Env key overriding the database path (dev: `desktop/data/phlaws.db`).
-pub const DB_ENV: &str = "KRISTOFF_PHLAWS_DB";
+pub const DB_ENV: &str = "LEXPH_PHLAWS_DB";
 /// Env key overriding the decisions database path (dev: `desktop/data/phcases.db`).
-pub const CASES_DB_ENV: &str = "KRISTOFF_PHCASES_DB";
+pub const CASES_DB_ENV: &str = "LEXPH_PHCASES_DB";
 /// Env key overriding the model folder (dev: `desktop/data/model`).
-pub const MODEL_ENV: &str = "KRISTOFF_E5_MODEL_DIR";
+pub const MODEL_ENV: &str = "LEXPH_E5_MODEL_DIR";
 /// Database path inside the bundle resources.
 const BUNDLED_DB: &str = "phlaws.db";
 /// Decisions database path inside the bundle resources.
