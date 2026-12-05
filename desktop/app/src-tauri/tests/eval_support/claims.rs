@@ -5,7 +5,7 @@
 //! starts), or when its paragraph or list cites the same law and provision. Anything else is
 //! uncited.
 
-use kristoff_core::domain::law::reference::{LawRef, References, parse_references};
+use lexph_core::domain::law::reference::{LawRef, References, parse_references};
 
 /// Words after which a period does not end a sentence.
 const ABBREVIATIONS: [&str; 16] = [

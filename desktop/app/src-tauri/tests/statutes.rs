@@ -6,12 +6,12 @@
 
 mod support;
 
-use kristoff_app::commands::{ask, chats, session};
-use kristoff_core::domain::model_request::{
+use lexph_app::commands::{ask, chats, session};
+use lexph_core::domain::model_request::{
     AnswerEnd, FollowUps, ModelEvent, RawSearchInput, ToolCall, ToolInput,
 };
-use kristoff_testkit::fakes::{MemoryLawSearch, Script};
-use kristoff_testkit::world::ANSWER_USAGE;
+use lexph_testkit::fakes::{MemoryLawSearch, Script};
+use lexph_testkit::world::ANSWER_USAGE;
 use serde_json::{Value, json};
 use support::TestApp;
 

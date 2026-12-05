@@ -6,17 +6,17 @@
 
 mod support;
 
-use kristoff_app::commands::upload::RawChunk;
-use kristoff_app::commands::{docs, projects, session, upload};
-use kristoff_app::scheme::reply;
-use kristoff_contracts::ipc::COMMANDS;
+use lexph_app::commands::upload::RawChunk;
+use lexph_app::commands::{docs, projects, session, upload};
+use lexph_app::scheme::reply;
+use lexph_contracts::ipc::COMMANDS;
 use support::TestApp;
 use tauri::http::StatusCode;
 
 #[test]
 fn a_fresh_composition_answers_commands_and_serves_pdfs_with_no_unlock() {
     let app = TestApp::new();
-    let pdf = kristoff_testkit::pdf::make_pdf_with_text(1, |_| 0, |_| "Held.".into());
+    let pdf = lexph_testkit::pdf::make_pdf_with_text(1, |_| 0, |_| "Held.".into());
 
     let id = docs::create(&app.core, "Case.pdf", pdf.len() as u64)
         .unwrap()

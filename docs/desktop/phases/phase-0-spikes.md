@@ -6,7 +6,7 @@ results and any golden files stay; they go into `README.md` → Spike results.
 
 Prerequisites:
 - Rust 1.99.1 from rustup (installed). `cargo-tauri` is in `~/.cargo/bin`.
-- A dev Claude API key in the env as `KRISTOFF_ANTHROPIC_KEY`, used only for S4 and S5.
+- A dev Claude API key in the env as `LEXPH_ANTHROPIC_KEY`, used only for S4 and S5.
 - Use a scratch app made with `cargo tauri init` in `/private/tmp/...` or on the spike branch.
   Never in `desktop/`.
 
@@ -34,10 +34,10 @@ dependency, so it would need its own owner yes. The default is to accept the hid
 
 ## S3. Open a PDF at a page
 
-1. Register a custom scheme `kristoff` with `register_asynchronous_uri_scheme_protocol` that serves
+1. Register a custom scheme `lexph` with `register_asynchronous_uri_scheme_protocol` that serves
    a local PDF with `Content-Type: application/pdf`.
 2. From the page, run the same sequence as `web/ui/citations.js:73-101`:
-   `const w = window.open('', '_blank'); w.location = 'kristoff://doc/x#page=7'`.
+   `const w = window.open('', '_blank'); w.location = 'lexph://doc/x#page=7'`.
 3. Handle the new-window request in Rust by opening a `WebviewWindow` at that URL. Check that
    Tauri 2.12.3 has `on_new_window`; read the docs.rs source before relying on it.
 
@@ -73,7 +73,7 @@ citations become plain `[RA 9262 §5]` text that the server parses, and Phase 4 
    BERT on Metal. Use mean pooling and L2 normalisation, and prefix queries with `"query: "`.
 2. Embed 10 fixed sentences (English, Tagalog, Taglish).
 3. Compute reference vectors once with the model card's reference code in a throwaway Python venv
-   (`uv`). Save them as `desktop/crates/kristoff-adapters/tests/golden/e5-small.json`. Python is
+   (`uv`). Save them as `desktop/crates/lexph-adapters/tests/golden/e5-small.json`. Python is
    not a project dependency.
 
 Yes when: every cosine is ≥ 0.999 and one query takes under 50 ms warm. Also record the f16 size.

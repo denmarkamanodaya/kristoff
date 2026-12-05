@@ -1,4 +1,4 @@
-// Shared UI state for the Kristoff web client (memory only; the theme lives in services/prefs.js).
+// Shared UI state for the LexPH web client (memory only; the theme lives in services/prefs.js).
 
 /** Upload size cap: contract v2 `POST /v1/docs` `size` 1..209715200. */
 export const MAX_UPLOAD_BYTES = 209715200;

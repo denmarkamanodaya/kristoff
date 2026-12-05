@@ -7,10 +7,10 @@
 
 mod support;
 
-use kristoff_app::commands::session;
-use kristoff_app::law::{LawPaths, open_and_install, open_and_install_all, open_law_index};
-use kristoff_core::domain::law::LawFilters;
-use kristoff_testkit::fakes::MemoryLawSearch;
+use lexph_app::commands::session;
+use lexph_app::law::{LawPaths, open_and_install, open_and_install_all, open_law_index};
+use lexph_core::domain::law::LawFilters;
+use lexph_testkit::fakes::MemoryLawSearch;
 use serde_json::json;
 use std::path::{Path, PathBuf};
 use support::TestApp;
@@ -20,7 +20,7 @@ use support::TestApp;
 fn tiny_law_data(dir: &Path) -> LawPaths {
     let db = dir.join("phlaws.db");
     let conn = rusqlite::Connection::open(&db).unwrap();
-    conn.execute_batch(kristoff_law::schema::CREATE).unwrap();
+    conn.execute_batch(lexph_law::schema::CREATE).unwrap();
     conn.execute(
         "INSERT INTO meta (key, value) VALUES ('law_count', '3')",
         [],

@@ -2,9 +2,9 @@
 
 use super::{CommandResult, Shared, blocking};
 use crate::composition::Composition;
-use kristoff_contracts::envelopes::{ConfigResponse, FeaturesDto, UsageResponse};
-use kristoff_contracts::shapes::{ModelOptionDto, UsageDto};
-use kristoff_core::usecases::settings;
+use lexph_contracts::envelopes::{ConfigResponse, FeaturesDto, UsageResponse};
+use lexph_contracts::shapes::{ModelOptionDto, UsageDto};
+use lexph_core::usecases::settings;
 use tauri::State;
 
 /// The client-visible settings.

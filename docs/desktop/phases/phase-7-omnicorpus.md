@@ -24,7 +24,7 @@ fills gaps.
 
 ## Design
 
-- **Ingest** (`kristoff-ingest`):
+- **Ingest** (`lexph-ingest`):
   - An OmniCorpus reader, with column names in `columns.rs`.
   - A cleaner that strips the E-Library footer and OG/NAR headers and fixes mojibake.
   - A splitter for rows that have no newlines: article/section heads, checked against known
@@ -34,7 +34,7 @@ fills gaps.
     - Metadata (case id, G.R. no., date, ponente, title, url).
     - Full-text FTS5 over 480-token passages.
     - One e5 vector per decision, from its first 480 tokens.
-- **Search** (`kristoff-law`):
+- **Search** (`lexph-law`):
   - `LawHit` gains source and edition fields.
   - A new `CaseIndex` implements a new core port, `CaseSearch`.
 - **Core port `CaseSearch`:**
@@ -44,7 +44,7 @@ fills gaps.
   - `get_case(case_id_or_gr, focus: Option<&str>) -> Option<CaseView>`, returning up to 3
     focused passages
   - Each method has a fake and a contract suite.
-- **Tools** (defined once in kristoff-contracts):
+- **Tools** (defined once in lexph-contracts):
   - `search_ph_cases {query, year_from?, year_to?, limit?}`
   - `get_case {case, focus?}`
   - The shared cap of 3 tool calls per question covers all four tools.
@@ -66,5 +66,5 @@ fills gaps.
 - **Eval:** the existing 40 questions plus about 15 new code and case questions; the existing
   bars hold.
 - **Release app:** one answer shows a law card with `[As enacted]` and a case card.
-- **DMG:** rebuilt from `~/.kristoff-anthropic-key`, then the owner tests it and re-sends it to
+- **DMG:** rebuilt from `~/.lexph-anthropic-key`, then the owner tests it and re-sends it to
   the brother.

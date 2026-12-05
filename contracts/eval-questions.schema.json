@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "kristoff/contracts/eval-questions.schema.json",
- "title": "Kristoff Desktop eval questions",
+ "$id": "lexph/contracts/eval-questions.schema.json",
+ "title": "LexPH Desktop eval questions",
  "description": "Shape of contracts/fixtures/eval/questions.json (Phase 5 \u00a71).",
  "type": "object",
  "additionalProperties": false,

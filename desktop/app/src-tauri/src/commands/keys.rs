@@ -5,7 +5,7 @@
 use super::docs::spawn_processing;
 use super::{CommandResult, Shared, blocking};
 use crate::composition::Composition;
-use kristoff_contracts::envelopes::{KeyStatusResponse, SettingsResponse};
+use lexph_contracts::envelopes::{KeyStatusResponse, SettingsResponse};
 use std::sync::Arc;
 use tauri::State;
 

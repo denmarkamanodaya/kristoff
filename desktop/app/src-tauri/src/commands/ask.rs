@@ -6,12 +6,12 @@
 use super::{CommandResult, Shared, blocking};
 use crate::asks::AskCancel;
 use crate::composition::Composition;
-use kristoff_contracts::ask_event::AskEvent;
-use kristoff_contracts::requests;
-use kristoff_contracts::shapes::{CitationDto, MessageDto, UsageDto};
-use kristoff_core::model::Citation;
-use kristoff_core::ports::{AnswerSink, CancelSignal, SearchKind};
-use kristoff_core::usecases::ask::{self, Question};
+use lexph_contracts::ask_event::AskEvent;
+use lexph_contracts::requests;
+use lexph_contracts::shapes::{CitationDto, MessageDto, UsageDto};
+use lexph_core::model::Citation;
+use lexph_core::ports::{AnswerSink, CancelSignal, SearchKind};
+use lexph_core::usecases::ask::{self, Question};
 use std::sync::Arc;
 use tauri::State;
 use tauri::ipc::Channel;

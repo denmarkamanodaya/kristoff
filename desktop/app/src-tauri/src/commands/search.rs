@@ -3,10 +3,10 @@
 
 use super::{CommandResult, Shared, blocking};
 use crate::composition::Composition;
-use kristoff_contracts::envelopes::SearchResponse;
-use kristoff_contracts::requests;
-use kristoff_contracts::shapes::MessageDto;
-use kristoff_core::usecases::search;
+use lexph_contracts::envelopes::SearchResponse;
+use lexph_contracts::requests;
+use lexph_contracts::shapes::MessageDto;
+use lexph_core::usecases::search;
 use tauri::State;
 
 /// Stores the question and its result list in the chat and returns the answer.

@@ -2,10 +2,10 @@
 
 use super::{CommandResult, Shared, blocking};
 use crate::composition::Composition;
-use kristoff_contracts::envelopes::{DeletedResponse, ProjectResponse, ProjectsResponse};
-use kristoff_contracts::requests;
-use kristoff_contracts::shapes::ProjectDto;
-use kristoff_core::usecases::projects;
+use lexph_contracts::envelopes::{DeletedResponse, ProjectResponse, ProjectsResponse};
+use lexph_contracts::requests;
+use lexph_contracts::shapes::ProjectDto;
+use lexph_core::usecases::projects;
 use tauri::State;
 
 /// Every project in name order.

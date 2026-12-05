@@ -13,9 +13,9 @@ desktop/
   rustfmt.toml          max_width = 100
   clippy.toml           too-many-lines 40, too-many-arguments 4, cognitive-complexity 10
   deny.toml             licence allow-list as DexFS; target aarch64-apple-darwin; yanked = deny
-  crates/kristoff-core/        clippy.toml bans SystemTime::now, env::var, fs::*, Command::new, TcpStream
-  crates/kristoff-contracts/
-  crates/kristoff-adapters/
+  crates/lexph-core/        clippy.toml bans SystemTime::now, env::var, fs::*, Command::new, TcpStream
+  crates/lexph-contracts/
+  crates/lexph-adapters/
   app/src-tauri/        tauri.conf.json, build.rs, capabilities/default.json, src/
   scripts/ci-local.sh
 ```
@@ -23,17 +23,17 @@ desktop/
 - Copy the workspace lints from `dexfs/Cargo.toml:67-81`: `unsafe_code` deny, `missing_docs` warn,
   clippy pedantic, and deny on `unwrap_used`, `expect_used`, `panic` and `print_*`.
 - `tauri.conf.json`:
-  - Identifier `app.kristoff.desktop`, productName `Kristoff`, window 1280×820 (minimum 960×600).
+  - Identifier `app.kristoff.desktop`, productName `LexPH`, window 1280×820 (minimum 960×600).
   - `frontendDist` is `../../../web/dist-desktop`.
   - `bundle.macOS`: `signingIdentity "-"`, `hardenedRuntime false`, `minimumSystemVersion "14.0"`.
-  - CSP: `default-src 'self'; script-src 'self'; style-src 'self'; connect-src ipc: http://ipc.localhost; frame-src kristoff:`.
-- `build.rs` reads `KRISTOFF_ANTHROPIC_KEY` and `KRISTOFF_TOTP_SECRET`, fails the build when either
+  - CSP: `default-src 'self'; script-src 'self'; style-src 'self'; connect-src ipc: http://ipc.localhost; frame-src lexph:`.
+- `build.rs` reads `LEXPH_ANTHROPIC_KEY` and `LEXPH_TOTP_SECRET`, fails the build when either
   is missing or empty, and passes them on with `cargo:rustc-env`. Tests and `cargo tauri dev` read
   dev values from an untracked `desktop/.env.local` (gitignored; add it to `.gitignore` in this PR).
-- Generate one Tauri permission per command from a single command list in `kristoff-contracts`
+- Generate one Tauri permission per command from a single command list in `lexph-contracts`
   (pattern: `dexfs/app/src-tauri/build.rs`).
 
-## 2. Contracts (`kristoff-contracts`)
+## 2. Contracts (`lexph-contracts`)
 
 - Write serde structs for every shape in `backend/src/contracts/shapes.ts` and `requests.ts`:
   Doc, Part, ChatSummary, Chat, Message, Citation, Usage, Project, Config, the list envelopes and
@@ -48,7 +48,7 @@ desktop/
 - Fixture-parity test: every `contracts/fixtures/*.json` shape deserialises and serialises back
   byte-for-byte (after key-sorted normalisation).
 
-## 3. Core (`kristoff-core`)
+## 3. Core (`lexph-core`)
 
 Ports (plain traits, no versions): `DocStore`, `ChatStore`, `ProjectStore`, `UsageMeter`,
 `AuthStateStore`, `FileStore`, `Clock`, `IdGenerator`.
@@ -67,10 +67,10 @@ Port these use cases as behaviour from the TS sources:
 Ids: 16-hex ids sortable by time (12 hex of epoch ms + 4 random hex) and ULIDs for messages, both
 from `IdGenerator`. Same formats as `adapters/crypto-id-generator/v1.ts`.
 
-## 4. Adapters (`kristoff-adapters`)
+## 4. Adapters (`lexph-adapters`)
 
 - **`SqliteStore`** (rusqlite bundled):
-  - Database at `<app_data_dir>/kristoff.db`. WAL, `foreign_keys=ON`, busy timeout 2 s, writes in
+  - Database at `<app_data_dir>/lexph.db`. WAL, `foreign_keys=ON`, busy timeout 2 s, writes in
     `BEGIN IMMEDIATE`, migrations through `PRAGMA user_version` (pattern:
     `dexfs/crates/footage-adapters/src/sqlite_setup.rs`).
   - Tables: `docs`, `doc_parts`, `chats`, `chat_docs`, `messages`, `projects`, `usage_days`,
@@ -96,7 +96,7 @@ use case on `spawn_blocking`. It returns `Result<T, ErrorDto>`, where `ErrorDto`
 | `verify_otp {code}` | `verifyCode` → `{token:"local", expiresAt}`. The gate unlocks in Rust memory; the token is cosmetic |
 | `get_config` | `getConfig` |
 | `list_docs {cursor}` / `create_doc {fileName,size}` / `upload_chunk` (raw body, headers `x-doc-id`, `x-offset`) / `confirm_doc {docId}` / `rename_doc` / `delete_doc` | `listDocs`, `createDoc`, `uploadFile`, `confirmDoc`, `renameDoc`, `deleteDoc` |
-| `get_doc_link {docId, part}` | `getDocLink` → `{url:"kristoff://doc/…", expiresAt}` |
+| `get_doc_link {docId, part}` | `getDocLink` → `{url:"lexph://doc/…", expiresAt}` |
 | projects ×4, chats ×5, `get_usage` | same names as `api.js` |
 
 The gate is `AtomicBool` unlocked state in `Composition`, plus an expiry of 12 h (the same TTL as
@@ -128,7 +128,7 @@ Runs, in order:
 
 ## Exit
 
-- `cargo tauri dev` opens Kristoff. A live TOTP code unlocks it. Five wrong codes lock it with a
+- `cargo tauri dev` opens LexPH. A live TOTP code unlocks it. Five wrong codes lock it with a
   countdown.
 - Upload a 5 MB and a 120 MB PDF with progress. Rename, create a project, move a chat into it, pin
   it, and delete the doc. The doc disappears from disk and from the chat's attachments.

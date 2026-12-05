@@ -1,7 +1,7 @@
 //! Live statute-tool check (phase-4 exit), IGNORED by default: it calls the real Claude API (Sonnet
-//! 5.5) with the key from `KRISTOFF_LIVE_KEY` (read at run time) and searches the real law index
-//! (`KRISTOFF_PHLAWS_DB`, `KRISTOFF_E5_MODEL_DIR`). Run by hand:
-//! `cargo test -p kristoff-app --test live_statutes -- --ignored`, with `KRISTOFF_LIVE_REPORT`
+//! 5.5) with the key from `LEXPH_LIVE_KEY` (read at run time) and searches the real law index
+//! (`LEXPH_PHLAWS_DB`, `LEXPH_E5_MODEL_DIR`). Run by hand:
+//! `cargo test -p lexph-app --test live_statutes -- --ignored`, with `LEXPH_LIVE_REPORT`
 //! naming the JSON report file. Two questions: statutes only, then with a decision PDF attached.
 
 // Test helpers outside #[test] fns: a failed setup must fail the test loudly.
@@ -9,21 +9,20 @@
 
 mod support;
 
-use kristoff_app::commands::upload::RawChunk;
-use kristoff_app::commands::{ask, chats, docs, upload};
-use kristoff_app::composition::Composition;
-use kristoff_app::law::{LawPaths, open_law_index};
+use lexph_app::commands::upload::RawChunk;
+use lexph_app::commands::{ask, chats, docs, upload};
+use lexph_app::composition::Composition;
+use lexph_app::law::{LawPaths, open_law_index};
 use serde_json::{Value, json};
 
-/// The real composition on `dir` with the Claude key given at run time (`KRISTOFF_LIVE_KEY`),
+/// The real composition on `dir` with the Claude key given at run time (`LEXPH_LIVE_KEY`),
 /// kept in memory instead of the Keychain.
 fn live_composition(dir: &std::path::Path) -> Composition {
-    let key = std::env::var("KRISTOFF_LIVE_KEY").expect("KRISTOFF_LIVE_KEY");
+    let key = std::env::var("LEXPH_LIVE_KEY").expect("LEXPH_LIVE_KEY");
     let ai =
-        kristoff_app::ai::AiPorts::anthropic(kristoff_anthropic::SharedKey::from(key.as_str()))
-            .unwrap();
-    let secrets = Box::new(kristoff_testkit::fakes::MemorySecretStore::holding(&key));
-    let clock = Box::new(kristoff_adapters::system::SystemClock);
+        lexph_app::ai::AiPorts::anthropic(lexph_anthropic::SharedKey::from(key.as_str())).unwrap();
+    let secrets = Box::new(lexph_testkit::fakes::MemorySecretStore::holding(&key));
+    let clock = Box::new(lexph_adapters::system::SystemClock);
     Composition::with_ports(dir, clock, ai, secrets).unwrap()
 }
 
@@ -45,7 +44,7 @@ fn open_app(dir: &std::path::Path) -> Composition {
 }
 
 fn uploaded_decision(core: &Composition) -> String {
-    let pdf = kristoff_testkit::pdf::make_pdf_with_text(4, |_| 0, page_text);
+    let pdf = lexph_testkit::pdf::make_pdf_with_text(4, |_| 0, page_text);
     let id = docs::create(core, "People v. Testcase.pdf", pdf.len() as u64)
         .unwrap()
         .doc
@@ -119,7 +118,7 @@ fn statute_search_cites_ra_9262_sec_26_alone_and_alongside_a_pdf() {
     docs::delete(&core, &doc).unwrap();
 
     let report = json!({ "lawOnly": law_only, "withPdf": both });
-    if let Ok(path) = std::env::var("KRISTOFF_LIVE_REPORT") {
+    if let Ok(path) = std::env::var("LEXPH_LIVE_REPORT") {
         std::fs::write(path, serde_json::to_vec_pretty(&report).unwrap()).unwrap();
     }
     assert!(

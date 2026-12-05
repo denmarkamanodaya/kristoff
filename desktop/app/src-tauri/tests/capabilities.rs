@@ -1,10 +1,10 @@
 //! The capability file grants exactly `core:default` plus one `allow-<command>` per name in
-//! `kristoff_contracts::ipc::COMMANDS` (the one command list).
+//! `lexph_contracts::ipc::COMMANDS` (the one command list).
 
 // Test helpers outside #[test] fns: a failed setup must fail the test loudly.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use kristoff_contracts::ipc::COMMANDS;
+use lexph_contracts::ipc::COMMANDS;
 
 #[test]
 fn the_default_capability_grants_exactly_the_command_list() {

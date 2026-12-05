@@ -1,4 +1,4 @@
-//! The `LexPH` (was Kristoff) desktop shell: the composition root and the IPC commands (driving
+//! The `LexPH` desktop shell: the composition root and the IPC commands (driving
 //! adapters). No authentication (decision D-17); each user brings their own Claude key (Phase 8).
 //! Plan: docs/desktop/phases/phase-1-core-storage.md §1 and §5; phase-8-lexph-byok.md.
 
@@ -11,8 +11,8 @@ pub mod law;
 pub mod scheme;
 
 use composition::Composition;
-use kristoff_contracts::ipc::LAW_READY_EVENT;
-use kristoff_core::ports::Logger;
+use lexph_contracts::ipc::LAW_READY_EVENT;
+use lexph_core::ports::Logger;
 use std::sync::Arc;
 use tauri::{Emitter, Manager, WindowEvent};
 
@@ -25,8 +25,11 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     if let Err(e) = data_dir::carry_over(&data_dir) {
         // Recovery: the app still opens on a fresh folder; the old data stays where it was.
         let reason = format!("{:?}", e.kind());
-        kristoff_adapters::log::StderrLogger.warn("data.carry_over_failed", &reason);
+        lexph_adapters::log::StderrLogger.warn("data.carry_over_failed", &reason);
     }
+    // Fatal on failure: opening without the rename would start an empty lexph.db beside the
+    // user's kristoff.db, and the rename would then never run.
+    data_dir::rename_legacy_db(&data_dir)?;
     let composition = Arc::new(Composition::open(&data_dir)?);
     let resume = composition.docs_to_resume()?;
     app.manage(Arc::clone(&composition));
@@ -67,7 +70,7 @@ fn on_window_event(window: &tauri::Window, event: &WindowEvent) {
 }
 
 /// Starts the app: opens the app data, manages the composition and registers every command in
-/// `kristoff_contracts::ipc::COMMANDS`.
+/// `lexph_contracts::ipc::COMMANDS`.
 ///
 /// # Errors
 /// Tauri's, when the window or the app data cannot be set up.
@@ -75,7 +78,7 @@ pub fn run() -> Result<(), tauri::Error> {
     tauri::Builder::default()
         .setup(setup)
         .on_window_event(on_window_event)
-        .register_asynchronous_uri_scheme_protocol("kristoff", scheme::handle)
+        .register_asynchronous_uri_scheme_protocol("lexph", scheme::handle)
         .invoke_handler(tauri::generate_handler![
             commands::session::get_config,
             commands::keys::get_key_status,

@@ -1,13 +1,13 @@
-//! The `kristoff://` scheme (decision D-12): serves a ready doc's or part's PDF bytes to the viewer
+//! The `lexph://` scheme (decision D-12): serves a ready doc's or part's PDF bytes to the viewer
 //! window. 404 for any other path or a doc that is missing, not
 //! ready or lacks the part. The `#page=N` fragment never reaches here; the PDF viewer reads it.
 
 use crate::commands::Shared;
 use crate::composition::Composition;
-use kristoff_core::domain::doc_path::parse_doc_path;
-use kristoff_core::error::ErrorCode;
-use kristoff_core::limits::PDF_CONTENT_TYPE;
-use kristoff_core::usecases::viewer::read_doc_file;
+use lexph_core::domain::doc_path::parse_doc_path;
+use lexph_core::error::ErrorCode;
+use lexph_core::limits::PDF_CONTENT_TYPE;
+use lexph_core::usecases::viewer::read_doc_file;
 use std::sync::Arc;
 use tauri::http::{Request, Response, StatusCode, Uri, header};
 use tauri::{Manager, Runtime, UriSchemeContext, UriSchemeResponder};
@@ -28,7 +28,7 @@ fn empty(status: StatusCode) -> Reply {
     }
 }
 
-/// The scheme path of a URI: `kristoff://doc/<id>/part-2` has host `doc` and path `/<id>/part-2`,
+/// The scheme path of a URI: `lexph://doc/<id>/part-2` has host `doc` and path `/<id>/part-2`,
 /// which join to `doc/<id>/part-2`.
 #[must_use]
 pub fn scheme_path(uri: &Uri) -> String {
