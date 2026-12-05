@@ -1,4 +1,4 @@
-// The only module that calls the Kristoff API (HTTP API + ask stream) and the S3 upload URL.
+// The only module that calls the LexPH API (HTTP API + ask stream) and the S3 upload URL.
 // Every route, shape, SSE event and error code comes from docs/contract.md; nothing here adds one.
 import { loadConfig } from './config.js';
 import { expire, getToken } from './session.js';

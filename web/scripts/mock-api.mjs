@@ -1,4 +1,4 @@
-// Local smoke-test double of the Kristoff backend (docs/contract.md, including "v2"), node:http only,
+// Local smoke-test double of the LexPH backend (docs/contract.md, including "v2"), node:http only,
 // in memory. Serves the built site on WEB_PORT and the HTTP API + ask stream + fake S3 on API_PORT
 // (a second origin, so CORS and the Authorization preflight are exercised like in prod).
 // TOTP: 123456 is valid, 111111 answers OTP_REPLAYED, 5 wrong codes in a row lock for 15 min.

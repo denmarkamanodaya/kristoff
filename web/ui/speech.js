@@ -1,7 +1,7 @@
 // Browser speech, no server and no cost: dictation through the Web Speech API
 // (SpeechRecognition) and "read aloud" through speechSynthesis. Both are feature-detected.
 // Note: Chrome sends dictation audio to Google's speech service, Safari to Apple's; nothing
-// reaches the Kristoff backend.
+// reaches the LexPH backend.
 
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 

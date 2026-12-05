@@ -6,9 +6,9 @@
 
 mod support;
 
-use kristoff_app::commands::{chats, keys, search};
-use kristoff_app::law::{LawPaths, open_and_install_all};
-use kristoff_testkit::fakes::{MemoryCaseSearch, MemoryLawSearch};
+use lexph_app::commands::{chats, keys, search};
+use lexph_app::law::{LawPaths, open_and_install_all};
+use lexph_testkit::fakes::{MemoryCaseSearch, MemoryLawSearch};
 use serde_json::{Value, json};
 use std::path::PathBuf;
 use support::TestApp;

@@ -1,7 +1,7 @@
 //! The running asks: one cancel flag per chat, set by `cancel_ask` and by closing the main window
 //! (phase-2 §4).
 
-use kristoff_core::ports::CancelSignal;
+use lexph_core::ports::CancelSignal;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -63,7 +63,7 @@ impl Asks {
 #[cfg(test)]
 mod tests {
     use super::Asks;
-    use kristoff_core::ports::CancelSignal;
+    use lexph_core::ports::CancelSignal;
 
     #[test]
     fn cancels_one_chat_or_all_and_ends_only_its_own_ask() {

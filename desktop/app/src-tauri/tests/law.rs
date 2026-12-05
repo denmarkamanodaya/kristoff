@@ -9,10 +9,10 @@ mod support;
 use std::ffi::OsString;
 use std::path::Path;
 
-use kristoff_app::law::{CASES_DB_ENV, DB_ENV, LawPaths, MODEL_ENV, open_law_index};
-use kristoff_core::domain::law::LawFilters;
-use kristoff_core::error::ErrorCode;
-use kristoff_testkit::fakes::MemoryLawSearch;
+use lexph_app::law::{CASES_DB_ENV, DB_ENV, LawPaths, MODEL_ENV, open_law_index};
+use lexph_core::domain::law::LawFilters;
+use lexph_core::error::ErrorCode;
+use lexph_testkit::fakes::MemoryLawSearch;
 use support::TestApp;
 
 #[test]

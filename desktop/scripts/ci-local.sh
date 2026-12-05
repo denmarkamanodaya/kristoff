@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Every Kristoff Desktop gate, in order (docs/desktop/phases/phase-1-core-storage.md §7). Exits
+# Every LexPH Desktop gate, in order (docs/desktop/phases/phase-1-core-storage.md §7). Exits
 # non-zero on the first failure. Run before every push and paste the output in the PR.
 # Usage: bash desktop/scripts/ci-local.sh
 set -euo pipefail
@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 # Homebrew rustup does not put its proxies on PATH; use the pinned toolchain directly.
 export PATH="$HOME/.rustup/toolchains/1.99.1-aarch64-apple-darwin/bin:$HOME/.cargo/bin:$PATH"
 DRY_GATE="$HOME/Projects/.claude/skills/dk-coding/scripts/dry-gate.mjs"
-GATE_LOG="$(mktemp -t kristoff-ci-gate)"
+GATE_LOG="$(mktemp -t lexph-ci-gate)"
 trap 'rm -f "$GATE_LOG"' EXIT
 
 gate() {
@@ -51,18 +51,18 @@ gate "cargo clippy" cargo clippy --workspace --all-targets -- -D warnings -W cli
 gate "rust file size" rust_file_sizes
 gate "cargo test" cargo test --workspace
 # The real law index keeps the LawSearch contract; needs the locally built db and model
-# (desktop/scripts/fetch-*.sh + kristoff-ingest), so it runs only when they exist.
+# (desktop/scripts/fetch-*.sh + lexph-ingest), so it runs only when they exist.
 if [ -f data/phlaws.db ] && [ -f data/model/model.safetensors ]; then
-  gate "law index contract (real db)" cargo test -p kristoff-law --test law_contract -- --ignored
-  gate "law index at launch (real db)" cargo test -p kristoff-app --test law_at_launch -- --ignored
+  gate "law index contract (real db)" cargo test -p lexph-law --test law_contract -- --ignored
+  gate "law index at launch (real db)" cargo test -p lexph-app --test law_at_launch -- --ignored
 else
   skip "law index contract (real db)" "desktop/data/phlaws.db or the model is not built"
 fi
 # The real case index keeps the CaseSearch contract (Supreme Court decisions, Phase 7);
-# needs data/phcases.db (kristoff-ingest --cases-out), so it runs only when it exists.
+# needs data/phcases.db (lexph-ingest --cases-out), so it runs only when it exists.
 if [ -f data/phcases.db ] && [ -f data/model/model.safetensors ]; then
-  gate "case index contract (real db)" cargo test -p kristoff-law --test case_contract -- --ignored
-  gate "search-only (real db)" cargo test -p kristoff-app --test search_offline -- --ignored
+  gate "case index contract (real db)" cargo test -p lexph-law --test case_contract -- --ignored
+  gate "search-only (real db)" cargo test -p lexph-app --test search_offline -- --ignored
 else
   skip "case index contract (real db)" "desktop/data/phcases.db or the model is not built"
 fi

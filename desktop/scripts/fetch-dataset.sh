@@ -3,8 +3,8 @@
 # data/source/ and writes data/dataset.lock (revision + SHA-256). Phase 3 §1.1.
 # Phase 7: also fetches OmniCorpus (mongramosjr/philippine-omnicorpus, gated) into
 # data/source/omnicorpus/ and checks it against the committed data/omnicorpus.lock (never
-# rewritten here). The Hugging Face token is read from ~/.kristoff-hf-token (or
-# KRISTOFF_HF_TOKEN_FILE); it goes to curl through a header file, never argv or output.
+# rewritten here). The Hugging Face token is read from ~/.lexph-hf-token (or
+# LEXPH_HF_TOKEN_FILE); it goes to curl through a header file, never argv or output.
 # Usage: scripts/fetch-dataset.sh [data-dir]   (re-run with LOCK=verify to check sums only)
 set -euo pipefail
 DATA="${1:-$(cd "$(dirname "$0")/.." && pwd)/data}"
@@ -23,7 +23,7 @@ omni_dir="$DATA/source/omnicorpus"
 omni="$omni_dir/philippine_laws.parquet"
 mkdir -p "$omni_dir"
 if [ ! -s "$omni" ]; then
-  token_file="${KRISTOFF_HF_TOKEN_FILE:-$HOME/.kristoff-hf-token}"
+  token_file="${LEXPH_HF_TOKEN_FILE:-$HOME/.lexph-hf-token}"
   if [ ! -r "$token_file" ]; then
     echo "OmniCorpus is gated: accept its terms on huggingface.co, then save a read-only token to $token_file (chmod 600)" >&2
     exit 1

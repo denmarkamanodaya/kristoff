@@ -4,18 +4,18 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 #![allow(dead_code)]
 
-use kristoff_anthropic::SharedKey;
-use kristoff_app::ai::AiPorts;
-use kristoff_app::composition::Composition;
-use kristoff_core::domain::model_request::FollowUps;
-use kristoff_core::error::AppResult;
-use kristoff_core::ports::RemoteFiles;
-use kristoff_pdf::LopdfSplitter;
-use kristoff_testkit::fakes::{FakeKeyVerifier, MemorySecretStore};
-use kristoff_testkit::fakes::{
+use lexph_anthropic::SharedKey;
+use lexph_app::ai::AiPorts;
+use lexph_app::composition::Composition;
+use lexph_core::domain::model_request::FollowUps;
+use lexph_core::error::AppResult;
+use lexph_core::ports::RemoteFiles;
+use lexph_pdf::LopdfSplitter;
+use lexph_testkit::fakes::{FakeKeyVerifier, MemorySecretStore};
+use lexph_testkit::fakes::{
     FixedClock, FixedFollowUps, MemoryLogger, MemoryRemoteFiles, Script, ScriptedModel,
 };
-use kristoff_testkit::world::{START_MS, default_script};
+use lexph_testkit::world::{START_MS, default_script};
 use std::sync::Arc;
 
 /// The test's handle on the in-memory Files API the composition uses.

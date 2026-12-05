@@ -29,7 +29,7 @@ and usage. This matches the web app's behaviour.
     408/429/5xx before the stream opens. Honour `retry-after`.
   - Request body, ported from `adapters/anthropic-answer-model/v1.ts:34-62` and
     `domain/chats/build-model-turns/v1.ts`:
-    - `system` = the system prompt, moved to `kristoff-contracts` as one constant (the single source).
+    - `system` = the system prompt, moved to `lexph-contracts` as one constant (the single source).
     - Documents only in the first user turn, `cache_control: {type:"ephemeral"}` on the last
       document, and part titles `"<title> (pp. a–b)"`.
     - History is the last 20 turns. Merge same-role turns, and use `"(no answer)"` for empty text.
@@ -73,7 +73,7 @@ The use case talks to the outside through an `AnswerSink` port (`text`, `citatio
 - `api-desktop.js` `askStream` keeps the signature from `api.js:220`: it opens a `Channel`, calls
   the callbacks, maps `signal` abort to `cancel_ask`, and rejects with `ApiError` on `error`.
 - PDF viewer, as decided by S3:
-  - Register the `kristoff://doc/<id>[/part-<n>]` scheme, served from `DiskFileStore`. It checks
+  - Register the `lexph://doc/<id>[/part-<n>]` scheme, served from `DiskFileStore`. It checks
     the gate and answers `DOC_NOT_FOUND` for a missing doc.
   - New-window handling opens a `WebviewWindow` titled after the doc.
 

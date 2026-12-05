@@ -1,13 +1,13 @@
 node_modules/
 .env
 data/
-# Kristoff Desktop (desktop/): build output, Tauri-generated schemas, and the local dev secrets
+# LexPH Desktop (desktop/): build output, Tauri-generated schemas, and the local dev secrets
 # (fake key + RFC 6238 test secret; release builds take the real values from the env).
 desktop/target/
 desktop/app/src-tauri/gen/
 desktop/.env.local
 # Law index data (desktop/data/): the dataset, model files and phlaws.db are built locally by
-# desktop/scripts/fetch-*.sh and kristoff-ingest; only the two lock files are committed.
+# desktop/scripts/fetch-*.sh and lexph-ingest; only the two lock files are committed.
 !desktop/data/
 desktop/data/*
 !desktop/data/dataset.lock

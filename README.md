@@ -1,4 +1,4 @@
-# Kristoff
+# LexPH
 
 A local legal research assistant. Upload decisions, statutes or law review articles as PDFs, attach them to a chat, and ask Claude about them. Answers cite the exact passage and page.
 
@@ -6,11 +6,11 @@ Everything runs on your machine. Documents and chats are stored in `./data`. The
 
 ## Desktop app (LexPH)
 
-LexPH (formerly Kristoff Desktop) is the standalone Mac app (Rust + Tauri 2, Apple Silicon, ad-hoc
+LexPH (formerly LexPH Desktop) is the standalone Mac app (Rust + Tauri 2, Apple Silicon, ad-hoc
 signed) that replaces the web app. It runs the same UI from `web/` with local storage, no sign-in
 (decision D-17), bundled Philippine laws and Supreme Court decisions, and each user's own Claude API
 key, saved in Settings and kept in the macOS Keychain (Phase 8). The plan and phases are in
-[`docs/desktop/`](docs/desktop/plan.md). Internal crate names (`kristoff-*`) are unchanged.
+[`docs/desktop/`](docs/desktop/plan.md). Internal crate names (`lexph-*`) are unchanged.
 
 - **Install (for users):** [`docs/desktop/install-guide.md`](docs/desktop/install-guide.md).
 - **Gates:** `bash desktop/scripts/ci-local.sh` (fmt, clippy, file size, tests, cargo-deny, web
@@ -20,7 +20,7 @@ key, saved in Settings and kept in the macOS Keychain (Phase 8). The plan and ph
 - **Release DMG:** `bash desktop/scripts/build-dmg.sh`. No key is baked in; the script fails if the
   binary holds anything shaped like one. It writes `desktop/dist/LexPH-<version>-arm64.dmg` and its
   `.sha256`. Use `--dry-run` to run every check without building.
-- **Live tests** (cost money, run by hand): `KRISTOFF_LIVE_KEY=... cargo test -p kristoff-app
+- **Live tests** (cost money, run by hand): `LEXPH_LIVE_KEY=... cargo test -p lexph-app
   --test live -- --ignored`.
 - **Licences:** `desktop/THIRD_PARTY_NOTICES` (regenerate with
   `node desktop/scripts/third-party-notices.mjs`); it ships inside the app.
@@ -44,7 +44,7 @@ The sections below describe the web version as it was.
 Requires Node.js 18+.
 
 ```bash
-cd kristoff
+cd lexph
 npm install
 cp .env.example .env      # then paste your API key into .env
 npm start
@@ -65,15 +65,15 @@ Open http://localhost:3333
 - Attached PDFs are sent with every question but are **prompt-cached**, so follow-up questions within a few minutes are much cheaper.
 - Attach only the documents a chat needs. Each one adds tokens to every question.
 - Token totals appear at the bottom of the sidebar.
-- Default model is `claude-sonnet-5-5`. Change `KRISTOFF_MODEL` in `.env` to switch.
+- Default model is `claude-sonnet-5-5`. Change `LEXPH_MODEL` in `.env` to switch.
 
 ### Settings (.env)
 
 | Variable | Default | Notes |
 |---|---|---|
 | `ANTHROPIC_API_KEY` | — | Required |
-| `KRISTOFF_MODEL` | `claude-sonnet-5-5` | Any Claude model ID |
-| `KRISTOFF_MAX_TOKENS` | `4096` | Max answer length |
+| `LEXPH_MODEL` | `claude-sonnet-5-5` | Any Claude model ID |
+| `LEXPH_MAX_TOKENS` | `4096` | Max answer length |
 | `PORT` | `3333` | |
 | `HOST` | `127.0.0.1` | `0.0.0.0` to allow other devices on your network |
 

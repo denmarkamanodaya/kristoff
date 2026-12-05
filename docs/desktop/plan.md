@@ -1,11 +1,11 @@
-# Kristoff Desktop plan
+# LexPH Desktop plan
 
 Status: approved by the owner 2026-11-12. Build steps: [`phases/`](phases/README.md).
 Branch base: `feat/app-dk-rebuild` (PR #1). The desktop work needs the rebuilt `web/` UI, so it
 stacks on that branch until PR #1 merges.
 
 Related: [`docs/contract.md`](../contract.md) (wire shapes and error codes the app keeps) and the
-Claude Doc "Kristoff PH Law RAG — Plan, Architecture & Cost" (the statute RAG design).
+Claude Doc "LexPH PH Law RAG — Plan, Architecture & Cost" (the statute RAG design).
 
 ## Decisions
 
@@ -21,11 +21,11 @@ Claude Doc "Kristoff PH Law RAG — Plan, Architecture & Cost" (the statute RAG 
 
 ## Context
 
-Kristoff is live as a web app on AWS (Lambda, S3, DynamoDB) for the owner's brother, a law student.
+LexPH is live as a web app on AWS (Lambda, S3, DynamoDB) for the owner's brother, a law student.
 The owner now wants:
 
 - **One standalone Mac app**, used privately by the brother only, built in **Rust (Tauri 2), not Electron**.
-- **The PH statute RAG** from the Claude Doc "Kristoff PH Law RAG — Plan, Architecture & Cost" built into it.
+- **The PH statute RAG** from the Claude Doc "LexPH PH Law RAG — Plan, Architecture & Cost" built into it.
 - **No notarisation.** The app is ad-hoc signed only.
 - **The AWS stack retired** once the app works (a later, separately approved step).
 
@@ -55,14 +55,14 @@ Kristoff.app (Tauri 2, arm64, ad-hoc signed)
 ├── WKWebView: web/ (unchanged UI) + services/api-desktop.js  ── invoke / Channel ──┐
 └── Rust                                                                            │
     ├── src-tauri: composition root + #[tauri::command]s  ◄──────────────────────────┘
-    ├── kristoff-core:      domain + use cases + ports (pure; clippy bans IO and clock)
-    ├── kristoff-adapters:  SqliteStore · DiskFileStore · AnthropicModel (reqwest SSE)
+    ├── lexph-core:      domain + use cases + ports (pure; clippy bans IO and clock)
+    ├── lexph-adapters:  SqliteStore · DiskFileStore · AnthropicModel (reqwest SSE)
     │                       · AnthropicFiles · LopdfSplitter · CandleEmbedder · LawIndex
-    ├── kristoff-contracts: serde wire shapes = docs/contract.md; checked against contracts/fixtures
-    └── kristoff-ingest (bin, build-time only): HF Parquet → phlaws.db (FTS5 + int8 vectors)
+    ├── lexph-contracts: serde wire shapes = docs/contract.md; checked against contracts/fixtures
+    └── lexph-ingest (bin, build-time only): HF Parquet → phlaws.db (FTS5 + int8 vectors)
 
 Data on his Mac: ~/Library/Application Support/<bundle id>/
-    kristoff.db (user data, WAL) · docs/<id>.pdf · docs/<id>/part-<n>.pdf
+    lexph.db (user data, WAL) · docs/<id>.pdf · docs/<id>/part-<n>.pdf
 Bundled resources: phlaws.db (read-only, ~150–200 MB) · e5-small f16 weights + tokenizer (~250 MB)
 Only outside call: api.anthropic.com
 ```
@@ -74,14 +74,14 @@ Key choices, all decided:
 | UI-to-Rust seam | Tauri `invoke` for JSON calls, `ipc::Channel` for the answer stream | No local port, no CORS, no token. The service layer is designed for this swap |
 | Web change | New `web/services/api-desktop.js` exporting the **same function names** as `api.js`. The build picks one. A check asserts the two export lists match | Only one module changes. `api.js` stays until AWS is retired |
 | Uploads | `tauri-plugin-dialog` returns file paths; Rust copies the files into `docs/` | Avoids pushing 200 MB through IPC |
-| PDF viewing | Custom URI scheme `kristoff://doc/<id>[/part-n]` opened in a Tauri `WebviewWindow` at `#page=N` | WKWebView ignores `window.open`. Phase 0 spike verifies that `#page` works there; fallback is to open the file in the default browser |
+| PDF viewing | Custom URI scheme `lexph://doc/<id>[/part-n]` opened in a Tauri `WebviewWindow` at `#page=N` | WKWebView ignores `window.open`. Phase 0 spike verifies that `#page` works there; fallback is to open the file in the default browser |
 | PDFs to Claude | Upload each PDF and part once to the **Files API** when the doc becomes ready, store `fileId`, send `{source:{type:"file"}}` | Avoids re-uploading up to 150 MB of base64 per question. Phase 0 verifies citations on file sources |
 | Splitting | `lopdf`: same rules as `domain/docs/plan-parts` (100 pages / 30 MiB parts, max 200) | Keeps the 200 MB limit |
 | Streaming | reqwest with the `stream` feature plus a small hand-written SSE parser in the adapter | No official Rust SDK exists |
 | Embeddings | `multilingual-e5-small` through **candle** (pure Rust, Metal). Corpus vectors are built at ingest; the app embeds only the query | One embedder implementation, no Python or Node at runtime |
 | Vector search | Brute-force cosine over int8 BLOBs (95k × 384, ~36 MB) + FTS5 BM25, merged by reciprocal rank fusion with K=60 | DexFS pattern (no sqlite-vec) |
-| Gate | TOTP RFC 6238 (HMAC-SHA1 via `ring`, ±1 step, replay guard, 5 failures lock for 15 min), state in `kristoff.db`. Every command except `verify_otp` fails closed with `UNAUTHENTICATED` while the app is locked. Unlock lives in memory only | Same behaviour as `usecases/verify-otp`, minus HTTP tokens |
-| Secrets | Read by `build.rs` from env (`KRISTOFF_ANTHROPIC_KEY`, `KRISTOFF_TOTP_SECRET`). The build fails if either is missing. Never in git | Owner chose a baked key. Reuse the TOTP secret already enrolled, so his authenticator keeps working |
+| Gate | TOTP RFC 6238 (HMAC-SHA1 via `ring`, ±1 step, replay guard, 5 failures lock for 15 min), state in `lexph.db`. Every command except `verify_otp` fails closed with `UNAUTHENTICATED` while the app is locked. Unlock lives in memory only | Same behaviour as `usecases/verify-otp`, minus HTTP tokens |
+| Secrets | Read by `build.rs` from env (`LEXPH_ANTHROPIC_KEY`, `LEXPH_TOTP_SECRET`). The build fails if either is missing. Never in git | Owner chose a baked key. Reuse the TOTP secret already enrolled, so his authenticator keeps working |
 | Signing | `bundle.macOS.signingIdentity: "-"` (ad-hoc), `hardenedRuntime: false`, no notarisation | Apple Silicon needs at least an ad-hoc signature to run |
 | Versioning | Rust is not split into `v<N>` units until a rollback need appears (same ruling as DexFS D13) | Nothing has shipped. Recorded as decision D-1 in the plan doc |
 
@@ -101,9 +101,9 @@ articles render as Sources cards ("RA 9262 · Sec. 5") linking to the Official G
 ## Repo layout (new top-level dir: needs owner OK, given by approving this plan)
 
 ```
-kristoff/desktop/
+lexph/desktop/
   Cargo.toml  rust-toolchain.toml (1.99.1)  deny.toml  clippy.toml  rustfmt.toml
-  crates/kristoff-core/  kristoff-adapters/  kristoff-contracts/  kristoff-ingest/
+  crates/lexph-core/  lexph-adapters/  lexph-contracts/  lexph-ingest/
   app/src-tauri/  (tauri.conf.json, capabilities/, build.rs, src/commands/*.rs)
   scripts/ci-local.sh  scripts/build-dmg.sh  scripts/fetch-model.sh
 web/services/api-desktop.js     web/scripts/build.mjs gains --target desktop
@@ -151,7 +151,7 @@ DexFS prior art to reuse as patterns (not as code dependencies):
    `AnthropicModel` SSE stream through `Channel` (text, citation, followups, done or error), cancel
    on window close, the follow-up suggester, the PDF viewer window. Exit: one answer cites a page of
    an uploaded 150-page, 60 MB PDF.
-3. **Law index (1 day).** `kristoff-ingest`: download Parquet (snapshot 2026-09-16), clean, chunk at
+3. **Law index (1 day).** `lexph-ingest`: download Parquet (snapshot 2026-09-16), clean, chunk at
    article level with the law-title prefix, FTS5, e5 vectors as int8, write `phlaws.db`. A
    `LawIndex` adapter does hybrid search. Exit: the 20-query smoke test finds the right article in
    the top 5.
@@ -160,7 +160,7 @@ DexFS prior art to reuse as patterns (not as code dependencies):
    and the system prompt cite-or-say-not-found rules. Exit: one answer cites both a decision page and RA 9262 Sec. 5.
 5. **Eval and package (1 day).** A 40-question eval (≥ 90% of look-ups in the top 8, zero uncited
    statutory claims). `build-dmg.sh` builds an arm64 ad-hoc DMG of ~450 MB at
-   `desktop/dist/Kristoff-<ver>-arm64.dmg`. `install-for-brother.md` covers dragging to
+   `desktop/dist/LexPH-<ver>-arm64.dmg`. `install-for-brother.md` covers dragging to
    Applications, then System Settings → Privacy & Security → Open Anyway, or
    `xattr -dr com.apple.quarantine /Applications/Kristoff.app`. README update.
 6. **Retire AWS (later, separate owner yes per apply).** Run `terraform destroy` on the compute and

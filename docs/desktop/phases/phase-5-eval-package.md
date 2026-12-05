@@ -9,7 +9,7 @@ Goal: measured answer quality, then a DMG the owner can hand to his brother.
   - 10 concept questions (e.g. "grounds for annulment", "what is a valid warrantless arrest").
   - 10 mixed questions that need a sample decision PDF. Use public SC decisions only, stored under
     `desktop/eval/pdfs/` (gitignored, fetched by script).
-- `cargo run -p kristoff-ingest --bin eval` runs every question through the real ask use case
+- `cargo run -p lexph-ingest --bin eval` runs every question through the real ask use case
   against Sonnet 5.5. It writes `desktop/eval/report-<date>.json` with retrieval hits, citations,
   tokens and cost.
 - Check every statutory sentence: one that names an RA, article or section must have a law
@@ -22,7 +22,7 @@ Goal: measured answer quality, then a DMG the owner can hand to his brother.
 
 ## 2. Packaging (`desktop/scripts/build-dmg.sh`)
 
-1. Check that `KRISTOFF_ANTHROPIC_KEY` and `KRISTOFF_TOTP_SECRET` are set.
+1. Check that `LEXPH_ANTHROPIC_KEY` and `LEXPH_TOTP_SECRET` are set.
    - The owner creates a dedicated Console key with a monthly spend limit (see `../plan.md`
      security note).
    - The TOTP secret is read from the existing SecureString with `aws ssm get-parameter
@@ -32,7 +32,7 @@ Goal: measured answer quality, then a DMG the owner can hand to his brother.
    `cargo tauri build --target aarch64-apple-darwin --bundles app,dmg`. The resources are
    `phlaws.db`, `models/e5-small/*` and `THIRD_PARTY_NOTICES`.
 4. Run `codesign --verify --deep` on the ad-hoc app. Print the size, and copy the DMG to
-   `desktop/dist/Kristoff-<version>-arm64.dmg` (gitignored).
+   `desktop/dist/LexPH-<version>-arm64.dmg` (gitignored).
 5. Write SHA-256 sums beside the DMG.
 
 Generate `THIRD_PARTY_NOTICES` from `cargo about` or a hand list. Include the dataset's licence and

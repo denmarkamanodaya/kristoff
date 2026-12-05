@@ -3,11 +3,11 @@
 
 use super::{CommandResult, Shared, blocking};
 use crate::composition::Composition;
-use kristoff_contracts::envelopes::UploadChunkResponse;
-use kristoff_contracts::ipc::{HEADER_DOC_ID, HEADER_OFFSET};
-use kristoff_contracts::requests;
-use kristoff_core::error::{AppError, ErrorCode};
-use kristoff_core::usecases::upload::{self, Chunk};
+use lexph_contracts::envelopes::UploadChunkResponse;
+use lexph_contracts::ipc::{HEADER_DOC_ID, HEADER_OFFSET};
+use lexph_contracts::requests;
+use lexph_core::error::{AppError, ErrorCode};
+use lexph_core::usecases::upload::{self, Chunk};
 use tauri::State;
 use tauri::ipc::{InvokeBody, Request};
 

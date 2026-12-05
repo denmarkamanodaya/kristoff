@@ -11,7 +11,7 @@ a question return those matches directly, without the model.
 ## What it does
 
 - New IPC command `search_offline {chatId, text}` (contract: `docs/contract.md`, "Desktop IPC").
-- Use case `kristoff-core/src/usecases/search.rs`: stores the question, searches the `LawSearch`
+- Use case `lexph-core/src/usecases/search.rs`: stores the question, searches the `LawSearch`
   and `CaseSearch` ports (8 provisions, 5 decisions; a named G.R. decision first), and stores one
   numbered line per match with a citation, so the existing law and case cards render it.
 - The question store (`store_question`, `message`, `auto_title`) moved unchanged from
@@ -27,7 +27,7 @@ a question return those matches directly, without the model.
 
 ## Tests
 
-- `crates/kristoff-core/tests/search.rs` (fake ports).
+- `crates/lexph-core/tests/search.rs` (fake ports).
 - `app/src-tauri/tests/search_offline.rs`: no-key wire test, validation, and an ignored real-index
   test (RA 9262 Sec. 26; G.R. No. 135981 first) that ci-local runs when `desktop/data` exists.
 - `web/test/settings-flow.test.mjs` (auto-on rule), `web/test/api-desktop.test.mjs` (payload).

@@ -3,17 +3,17 @@
 //! around one shared key slot that the user fills in Settings (Phase 8: nothing is baked in);
 //! tests inject fakes.
 
-use kristoff_adapters::log::StderrLogger;
-use kristoff_anthropic::{
+use lexph_adapters::log::StderrLogger;
+use lexph_anthropic::{
     API_BASE, AnthropicAnswerModel, AnthropicFiles, AnthropicFollowUpSuggester, AnthropicFollowUps,
     AnthropicKeyVerifier, AnthropicModel, AnthropicRemoteFiles, AnthropicRuntime, ApiConfig,
     SharedKey, build_client,
 };
-use kristoff_core::error::{AppError, AppResult, ErrorCode};
-use kristoff_core::ports::{
+use lexph_core::error::{AppError, AppResult, ErrorCode};
+use lexph_core::ports::{
     AnswerModel, FollowUpSuggester, KeyVerifier, Logger, PdfSplitter, RemoteFiles,
 };
-use kristoff_pdf::LopdfSplitter;
+use lexph_pdf::LopdfSplitter;
 use std::sync::Arc;
 
 /// The bound AI and processing ports.

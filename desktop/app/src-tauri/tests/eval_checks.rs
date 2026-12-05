@@ -11,7 +11,7 @@ use eval_support::claims::{Cite, names_a_law, sentences, uncited_statutory_sente
 use eval_support::questions::{Question, Target, load};
 use eval_support::recorder::LawCall;
 use eval_support::score::{SONNET, cost, doc_page_cited, summary, target_hits};
-use kristoff_core::model::Usage;
+use lexph_core::model::Usage;
 use serde_json::json;
 
 #[test]

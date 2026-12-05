@@ -1,4 +1,4 @@
-// Kristoff web UI entry. Applies the theme first, then wires the gate and boots the app after an
+// LexPH web UI entry. Applies the theme first, then wires the gate and boots the app after an
 // unlock; the desktop build has no gate (api.requiresUnlock is false, D-17) and boots at once. Every network call goes through services/api.js; the session lives in memory
 // (services/session.js); UI modules live in ui/. Contract: docs/contract.md.
 import * as api from './services/api.js';

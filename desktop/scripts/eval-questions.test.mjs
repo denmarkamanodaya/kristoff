@@ -98,7 +98,7 @@ test('every mixed doc is marked fictional and holds its expected points on the e
 });
 
 test('the generator writes one PDF per doc with the expected page count', () => {
-  const out = mkdtempSync(join(tmpdir(), 'kristoff-eval-pdfs-'));
+  const out = mkdtempSync(join(tmpdir(), 'lexph-eval-pdfs-'));
 
   const written = buildAll(out);
 

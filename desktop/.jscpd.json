@@ -3,6 +3,6 @@
   "minLines": 3,
   "format": ["rust"],
   "path": ["crates", "app/src-tauri/src"],
-  "ignore": ["**/tests/**", "**/target/**", "crates/kristoff-testkit/**"],
+  "ignore": ["**/tests/**", "**/target/**", "crates/lexph-testkit/**"],
   "exitCode": 1
 }

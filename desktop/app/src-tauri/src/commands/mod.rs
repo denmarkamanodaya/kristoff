@@ -1,5 +1,5 @@
 //! IPC commands: the driving adapters. Each module pairs plain functions (argument checks, one use case, shaping the result; testable without Tauri) with the `#[tauri::command]`s
-//! that run them on a blocking thread. Command names: `kristoff_contracts::ipc::COMMANDS`.
+//! that run them on a blocking thread. Command names: `lexph_contracts::ipc::COMMANDS`.
 
 // Tauri deserialises each command argument into an owned value and hands `State` by value, so
 // by-value parameters are the macro's contract, not a choice.
@@ -16,8 +16,8 @@ pub mod upload;
 pub mod viewer;
 
 use crate::composition::Composition;
-use kristoff_contracts::error::ErrorDto;
-use kristoff_core::error::{AppError, ErrorCode};
+use lexph_contracts::error::ErrorDto;
+use lexph_core::error::{AppError, ErrorCode};
 use std::sync::Arc;
 use tauri::State;
 

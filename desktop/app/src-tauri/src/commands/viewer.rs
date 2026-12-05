@@ -1,15 +1,15 @@
 //! `open_doc` (decision D-12: `WKWebView` blocks `window.open`, so the shell opens a viewer window at
-//! `kristoff://doc/...#page=N`) and `open_external` (allow-listed https links in the default
+//! `lexph://doc/...#page=N`) and `open_external` (allow-listed https links in the default
 //! browser).
 
 use super::{CommandResult, Shared, blocking, tag_failure};
 use crate::composition::Composition;
-use kristoff_contracts::config::EXTERNAL_HOSTS;
-use kristoff_contracts::error::ErrorDto;
-use kristoff_contracts::requests;
-use kristoff_core::domain::external::is_allowed_external;
-use kristoff_core::error::{AppError, ErrorCode};
-use kristoff_core::usecases::viewer::{self, DocWindow};
+use lexph_contracts::config::EXTERNAL_HOSTS;
+use lexph_contracts::error::ErrorDto;
+use lexph_contracts::requests;
+use lexph_core::domain::external::is_allowed_external;
+use lexph_core::error::{AppError, ErrorCode};
+use lexph_core::usecases::viewer::{self, DocWindow};
 use tauri::{AppHandle, Manager, State, Url, WebviewUrl, WebviewWindowBuilder};
 
 /// Longest URL `open_external` accepts.

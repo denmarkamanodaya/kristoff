@@ -1,5 +1,5 @@
 {
-  "description": "Desktop wire fixture for the answer call (docs/desktop/phases/phase-2-ask-flow.md §2; D-11). 'request' is the input of the ask flow (stored history, the question and the attached docs with their Files API ids); 'body' is the exact Messages API body kristoff-anthropic sends, minus 'system', which the test inserts from kristoff-contracts model_config SYSTEM_PROMPT. File-source counterpart of anthropic-request.json (which the web backend keeps using). File ids are redacted placeholders.",
+  "description": "Desktop wire fixture for the answer call (docs/desktop/phases/phase-2-ask-flow.md §2; D-11). 'request' is the input of the ask flow (stored history, the question and the attached docs with their Files API ids); 'body' is the exact Messages API body lexph-anthropic sends, minus 'system', which the test inserts from lexph-contracts model_config SYSTEM_PROMPT. File-source counterpart of anthropic-request.json (which the web backend keeps using). File ids are redacted placeholders.",
   "request": {
     "model": "claude-sonnet-5-5",
     "maxTokens": 4096,

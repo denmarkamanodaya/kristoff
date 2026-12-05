@@ -6,8 +6,8 @@
 
 mod support;
 
-use kristoff_app::commands::viewer::external_url;
-use kristoff_app::commands::{ask, chats, keys, session};
+use lexph_app::commands::viewer::external_url;
+use lexph_app::commands::{ask, chats, keys, session};
 use serde_json::{Value, json};
 use support::{TEST_KEY, TestApp};
 
@@ -101,9 +101,9 @@ fn the_key_page_and_the_dataset_credit_may_open_in_the_browser() {
 
 #[test]
 fn a_key_rejected_mid_ask_reaches_the_web_as_a_key_invalid_error_event() {
-    use kristoff_core::domain::model_request::FollowUps;
-    use kristoff_core::error::{AppError, ErrorCode};
-    use kristoff_testkit::fakes::Script;
+    use lexph_core::domain::model_request::FollowUps;
+    use lexph_core::error::{AppError, ErrorCode};
+    use lexph_testkit::fakes::Script;
     let rejected = Script {
         events: vec![],
         end: Err(AppError::new(

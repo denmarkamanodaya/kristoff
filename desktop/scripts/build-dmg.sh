@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the release DMG for LexPH (was Kristoff; docs/desktop/phases/phase-5-eval-package.md §2
+# Builds the release DMG for LexPH (docs/desktop/phases/phase-5-eval-package.md §2
 # and phase-8-lexph-byok.md §3): verifies the law index, the decisions index (Phase 7) and the e5
 # model against their lock files, checks THIRD_PARTY_NOTICES, builds the desktop web bundle, builds
 # the arm64 app and DMG with the bundled resources, verifies the ad-hoc signature, checks that the
@@ -59,7 +59,7 @@ check_phcases() {
   step "phcases.db against the lock revisions"
   local db=phcases.db omni cases passages
   omni="$(lock_value omnicorpus.lock revision)"
-  [ -s "$DATA/$db" ] || fail "$DATA/$db is missing (run kristoff-ingest --cases-out)"
+  [ -s "$DATA/$db" ] || fail "$DATA/$db is missing (run lexph-ingest --cases-out)"
   [ "$(meta omni_revision)" = "$omni" ] || fail "phlaws.db was built from another OmniCorpus revision"
   [ "$(db_meta $db omni_revision)" = "$omni" ] || fail "$db was built from another OmniCorpus revision"
   [ "$(db_meta $db model_revision)" = "$(lock_value model.lock revision)" ] \
@@ -76,7 +76,7 @@ check_phcases() {
 
 check_phlaws() {
   step "phlaws.db against the lock revisions"
-  [ -s "$DATA/phlaws.db" ] || fail "$DATA/phlaws.db is missing (run kristoff-ingest)"
+  [ -s "$DATA/phlaws.db" ] || fail "$DATA/phlaws.db is missing (run lexph-ingest)"
   [ "$(meta dataset_revision)" = "$(lock_value dataset.lock revision)" ] \
     || fail "phlaws.db was built from another dataset revision"
   [ "$(meta model_revision)" = "$(lock_value model.lock revision)" ] \

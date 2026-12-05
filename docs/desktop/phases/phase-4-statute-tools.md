@@ -3,7 +3,7 @@
 Goal: Claude searches the law index when a question needs it, and one answer cites uploaded PDF
 pages and statute articles together.
 
-## 1. Tools (definitions in `kristoff-contracts`, one source)
+## 1. Tools (definitions in `lexph-contracts`, one source)
 
 | Tool | Input schema | Result |
 |---|---|---|

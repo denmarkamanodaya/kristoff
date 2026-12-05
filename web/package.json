@@ -1,8 +1,8 @@
 {
-  "name": "kristoff-web",
+  "name": "lexph-web",
   "version": "0.1.0",
   "private": true,
-  "description": "Kristoff vanilla web client (static files, served by Amplify)",
+  "description": "LexPH vanilla web client (static files, served by Amplify)",
   "type": "module",
   "scripts": {
     "vendor": "node scripts/vendor.mjs vendor",
