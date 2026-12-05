@@ -1,7 +1,7 @@
 //! The model prompts, the statute tools and the follow-up schema: the single source on the desktop
-//! (phase-2 §2, phase-4 §1 and §3). The shared prompt texts are copied verbatim from
-//! `backend/src/contracts/model-config.ts` and a contracts test pins them to that file; the
-//! desktop-only statute addition is a separate constant. A prompt change is a behaviour change: it goes
+//! (phase-2 §2, phase-4 §1 and §3). The shared prompt texts were copied verbatim from
+//! the retired TS backend's `contracts/model-config.ts` (removed 2026-12-05); this file is now their
+//! only source. The desktop-only statute addition is a separate constant. A prompt change is a behaviour change: it goes
 //! through review with a benchmark run (stack/ai-features.md "Quality").
 
 use kristoff_core::limits::{
@@ -42,7 +42,7 @@ pub const FOLLOW_UP_TIMEOUT_MS: u64 = 15_000;
 pub const FOLLOW_UP_SCHEMA: &str = r#"{"type":"object","properties":{"followUps":{"type":"array","items":{"type":"string"}}},"required":["followUps"],"additionalProperties":false}"#;
 
 /// The desktop addition to [`SYSTEM_PROMPT`] when the statute tools are offered (phase-4 §3,
-/// D-14, phase-7 "Rules for answers"). Desktop only, so the backend parity test does not cover it.
+/// D-14, phase-7 "Rules for answers"). Desktop only.
 pub const STATUTE_PROMPT: &str = "Statute search (the search_ph_laws and get_law_article tools):
 - The indexed laws are Republic Acts, the 1987 Constitution, and these codes as originally enacted: the Revised Penal Code (Act No. 3815), the Family Code (Executive Order No. 209), the Labor Code (Presidential Decree No. 442) and the Rules of Court. Some laws are missing, and the Official Gazette text prevails.
 - A result marked [As enacted], [As promulgated] or [As issued] is the original text, not the current one. Say so, and search for the Republic Acts that amended it (for example RA 8353 for rape, RA 10951 for Revised Penal Code fines, and the renumbered Labor Code). Never state a current article number, penalty or fine from memory.

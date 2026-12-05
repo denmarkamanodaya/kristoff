@@ -1,6 +1,6 @@
 //! The app configuration: the one constant module the composition root reads (the web backend
-//! had these as per-stage env values). Labels are the same as `backend/src/contracts/model-config.ts`
-//! (a contracts test pins them).
+//! had these as per-stage env values). Labels were first defined in the retired TS
+//! backend; this file is their one source now.
 
 /// Allowed model ids, first = default.
 pub const MODEL_IDS: [&str; 3] = ["claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-5-5"];

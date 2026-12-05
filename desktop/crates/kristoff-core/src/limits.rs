@@ -1,5 +1,5 @@
-//! The contract's fixed limits, the same values as `backend/src/domain/limits.ts` (a contracts
-//! test reads that file and pins every shared value). Desktop-only limits are marked.
+//! The contract's fixed limits: the one source since the TS backend that first held them was
+//! removed (2026-12-05). Desktop-only limits are marked.
 
 /// Largest PDF upload in bytes (200 MiB).
 pub const MAX_UPLOAD_BYTES: u64 = 209_715_200;

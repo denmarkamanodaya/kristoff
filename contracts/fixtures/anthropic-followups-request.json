@@ -1,5 +1,5 @@
 {
-  "description": "Wire fixture for the AnthropicFollowUpSuggester (docs/contract.md 'v2 Answer extras'). 'input' is the port input; 'body' is the exact Messages API body minus 'system' (the test inserts FOLLOW_UP_PROMPT from backend/src/contracts/model-config.ts after max_tokens, before thinking); 'timeoutMs' is the per-request timeout option.",
+  "description": "Wire fixture for the AnthropicFollowUpSuggester (docs/contract.md 'v2 Answer extras'). 'input' is the port input; 'body' is the exact Messages API body minus 'system' (the test inserts FOLLOW_UP_PROMPT from the desktop model_config.rs after max_tokens, before thinking); 'timeoutMs' is the per-request timeout option.",
   "input": {
     "question": "What is estoppel?",
     "answerExcerpt": "Estoppel bars a party [1] from denying."

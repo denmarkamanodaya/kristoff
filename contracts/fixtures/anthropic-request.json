@@ -1,5 +1,5 @@
 {
-  "description": "Wire fixture for the AnthropicAnswerModel (docs/contract.md 'Model call'). 'request' is the domain ModelRequest; 'body' is the exact Messages API body the adapter sends, minus 'system', which the test inserts from backend/src/contracts/model-config.ts SYSTEM_PROMPT (one source for the prompt) between max_tokens and messages.",
+  "description": "Wire fixture for the AnthropicAnswerModel (docs/contract.md 'Model call'). 'request' is the domain ModelRequest; 'body' is the exact Messages API body the adapter sends, minus 'system', which the test inserts from the desktop model_config.rs SYSTEM_PROMPT (one source for the prompt) between max_tokens and messages.",
   "request": {
     "model": "claude-sonnet-5-5",
     "maxTokens": 4096,

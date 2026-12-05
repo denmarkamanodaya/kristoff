@@ -1,6 +1,6 @@
 //! The one error-code list and the typed error every port and use case returns.
-//! The retired backend's `backend/src/contracts/errors.ts` `ERROR_CODES`, then the desktop-only
-//! key codes of Phase 8 (a contracts test pins both parts).
+//! The retired TS backend's `ERROR_CODES` in their original order, then the desktop-only key codes
+//! of Phase 8. This file is the one source since that backend was removed (2026-12-05).
 
 use std::fmt;
 
