@@ -1,5 +1,13 @@
 # LexPH
 
+[![ci](https://github.com/denmarkamanodaya/lexph/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/denmarkamanodaya/lexph/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/denmarkamanodaya/lexph?label=release)](https://github.com/denmarkamanodaya/lexph/releases/latest)
+![macOS: Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-black?logo=apple)
+[![rust](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdenmarkamanodaya%2Flexph%2Fmain%2Fdesktop%2Frust-toolchain.toml&query=%24.toolchain.channel&label=rust&logo=rust)](desktop/rust-toolchain.toml)
+[![Tauri 2](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri)](https://v2.tauri.app)
+[![AI: Claude](https://img.shields.io/badge/AI-Claude-D97757?logo=claude&logoColor=white)](https://www.anthropic.com/claude)
+![search: works offline](https://img.shields.io/badge/search-works%20offline-informational)
+
 A Philippine legal research assistant for the Mac. LexPH searches 58,095 Philippine laws and 31,180
 Supreme Court decisions on your own computer, reads the PDFs you upload, and uses Claude to answer
 questions with clickable citations to the exact law, decision or page.
