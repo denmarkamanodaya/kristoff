@@ -142,7 +142,7 @@ kbd { font: 11px ui-monospace, Menlo, monospace; color: var(--faint); border: 1p
 .stat-pill[hidden], .stat-note[hidden] { display: none; }
 .stat-note { font-size: 12px; color: var(--muted); margin-left: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 640px) { .stat-note { display: none; } }
-.plus-btn { border: 1px solid var(--line); border-radius: 50%; }
+.plus-btn { flex: none; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 50%; }
 .model-pick { position: relative; display: inline-flex; align-items: center; color: var(--muted); border-radius: 999px; }
 .model-pick:hover { background: var(--raise); color: var(--ink); }
 .model-select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: inherit;
