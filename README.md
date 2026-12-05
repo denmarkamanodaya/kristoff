@@ -1,91 +1,119 @@
 # LexPH
 
-A local legal research assistant. Upload decisions, statutes or law review articles as PDFs, attach them to a chat, and ask Claude about them. Answers cite the exact passage and page.
+A Philippine legal research assistant for the Mac. LexPH searches 58,095 Philippine laws and 31,180
+Supreme Court decisions on your own computer, reads the PDFs you upload, and uses Claude to answer
+questions with clickable citations to the exact law, decision or page.
 
-Everything runs on your machine. Documents and chats are stored in `./data`. The only outside call is to the Claude API.
+No model was trained. LexPH is retrieval plus Claude: it finds the relevant passages locally, then
+Claude answers only from those passages and cites them.
 
-## Desktop app (LexPH)
+![LexPH home screen](docs/screenshots/home.png)
 
-LexPH (formerly LexPH Desktop) is the standalone Mac app (Rust + Tauri 2, Apple Silicon, ad-hoc
-signed) that replaces the web app. It runs the same UI from `web/` with local storage, no sign-in
-(decision D-17), bundled Philippine laws and Supreme Court decisions, and each user's own Claude API
-key, saved in Settings and kept in the macOS Keychain (Phase 8). The plan and phases are in
-[`docs/desktop/`](docs/desktop/plan.md). Internal crate names (`lexph-*`) are unchanged.
+## What it does
 
-- **Install (for users):** [`docs/desktop/install-guide.md`](docs/desktop/install-guide.md).
-- **Gates:** `bash desktop/scripts/ci-local.sh` (fmt, clippy, file size, tests, cargo-deny, web
-  check, DRY gate).
-- **Dev run:** `cd desktop/app/src-tauri && cargo tauri dev` (paste a Claude key in Settings; the
-  law index comes from `desktop/data/`).
-- **Release DMG:** `bash desktop/scripts/build-dmg.sh`. No key is baked in; the script fails if the
-  binary holds anything shaped like one. It writes `desktop/dist/LexPH-<version>-arm64.dmg` and its
-  `.sha256`. Use `--dry-run` to run every check without building.
-- **Live tests** (cost money, run by hand): `LEXPH_LIVE_KEY=... cargo test -p lexph-app
-  --test live -- --ignored`.
-- **Licences:** `desktop/THIRD_PARTY_NOTICES` (regenerate with
-  `node desktop/scripts/third-party-notices.mjs`); it ships inside the app.
+- **Asks over Philippine law.** The **Statutes** toggle lets Claude search the bundled laws and
+  decisions while it answers. Each claim links to a law card or a case card ("G.R. No. … · title
+  (year)"), with a link to the official text.
+- **Works without a key.** With no Claude API key (or with **Search only** on), Send returns the
+  matching laws and decisions as cited cards, with no AI summary. This runs fully offline.
+- **Reads your PDFs.** Upload decisions, statutes or papers (up to 200 MB each; large files are split
+  into parts) to the **Library** and attach them to a thread. Answers cite the passage and page.
+- **Keeps everything local.** Threads, projects and PDFs stay on your Mac. The only outside call is
+  to the Claude API, under your own key.
 
-## Web app and AWS backend (retired 2026-11-12, code kept)
+![Search results with law cards and the Sources panel](docs/screenshots/search-results.png)
 
-The web app and its AWS backend were retired on 2026-11-12 (Phase 6 of the desktop plan,
-`docs/desktop/phases/phase-6-retire-aws.md`). Every live resource was destroyed, and the
-`kristoff-prod` AWS account was closed. The code stays in this repo for future use: `web/`,
-`backend/` (Lambda source and `backend/terraform/`, including `bootstrap/`).
+## Where the data comes from
 
-To bring it back you need a new AWS account, then bootstrap, the platform and compute stacks, and
-the SSM secrets. Follow `docs/runbooks/owner-setup.md`, and get an owner yes for each apply. A final
-data backup and all Terraform state files are on the owner's Mac in
-`~/Backups/kristoff-aws-final-2026-11-12/`.
+All three sources are free downloads from Hugging Face, pinned to a fixed revision in
+`desktop/data/*.lock` and fetched by `desktop/scripts/fetch-dataset.sh` and `fetch-model.sh`.
 
-The sections below describe the web version as it was.
+- [`mongramosjr/philippine-omnicorpus`](https://huggingface.co/datasets/mongramosjr/philippine-omnicorpus)
+  (ODC-By 1.0, gated: accept its terms first): codes and statutes such as the Revised Penal Code,
+  Family Code, Labor Code and Rules of Court, plus Supreme Court decisions from 1996 to April 2024.
+- [`endomorphosis/ipfs_philippines_laws`](https://huggingface.co/datasets/endomorphosis/ipfs_philippines_laws):
+  Republic Acts and other statutes, split into articles.
+- [`intfloat/multilingual-e5-small`](https://huggingface.co/intfloat/multilingual-e5-small): the
+  embedding model used, unchanged, for meaning-based search.
 
-### Setup
+The ingest step splits the texts into passages, embeds each one, and builds two SQLite files with
+keyword search (FTS5) plus int8 vectors: `phlaws.db` (laws and codes) and `phcases.db` (decisions).
+Both ship inside the app. Code provisions carry an **As enacted** label, because later amendments
+may be missing. Always verify against the SC E-Library, Lawphil or the Official Gazette.
 
-Requires Node.js 18+.
+## Install
+
+Apple Silicon Mac (M1 or newer), macOS 14 or later. The DMG (about 1.4 GB) is shared directly, not
+through GitHub. Step-by-step instructions, including the first-open steps for an app that is not
+notarised: [`docs/desktop/install-guide.md`](docs/desktop/install-guide.md).
+
+Add your own Claude API key in **Settings**. It is kept in the macOS Keychain and sent only to
+Anthropic. **Daily question limit** is a safety brake on your own bill.
+
+![Settings: Claude API key and daily question limit](docs/screenshots/settings.png)
+
+## Build from source
+
+Requirements: Rust (the toolchain pinned in `desktop/rust-toolchain.toml`), the Tauri CLI
+(`cargo tauri`), Node.js 24 and `cargo-deny`.
 
 ```bash
-cd lexph
-npm install
-cp .env.example .env      # then paste your API key into .env
-npm start
+# 1. Data and model (needs a Hugging Face read token in ~/.lexph-hf-token for OmniCorpus)
+bash desktop/scripts/fetch-dataset.sh
+bash desktop/scripts/fetch-model.sh
+
+# 2. Web UI dependencies
+npm --prefix web ci
+
+# 3. Run in development (paste a Claude key in Settings, or use Search only)
+cd desktop/app/src-tauri && cargo tauri dev
+
+# 4. Release DMG: desktop/dist/LexPH-<version>-arm64.dmg plus its .sha256
+bash desktop/scripts/build-dmg.sh            # --dry-run runs every check without building
 ```
 
-Open http://localhost:3333
+No key is ever baked into the app; `build-dmg.sh` fails if the binary holds anything shaped like
+one.
 
-### Using it
+## Checks
 
-1. Click **Attach** in the search box to upload PDFs (up to 32 MB each) or pick from your Library. Scanned PDFs work too.
-2. Ask a question, or pick a suggestion (case digest, summary, bar-style practice).
-3. Each answer shows **Sources** cards with the quoted passage. Click a card or a numbered pill to open the PDF at that page.
-4. Ask follow-ups in the box at the bottom. Past threads are in the sidebar; all documents are under **Library**.
-
-### Cost control
-
-- Set a monthly spend limit in the Claude Console (Settings → Limits).
-- Attached PDFs are sent with every question but are **prompt-cached**, so follow-up questions within a few minutes are much cheaper.
-- Attach only the documents a chat needs. Each one adds tokens to every question.
-- Token totals appear at the bottom of the sidebar.
-- Default model is `claude-sonnet-5-5`. Change `LEXPH_MODEL` in `.env` to switch.
-
-### Settings (.env)
-
-| Variable | Default | Notes |
-|---|---|---|
-| `ANTHROPIC_API_KEY` | — | Required |
-| `LEXPH_MODEL` | `claude-sonnet-5-5` | Any Claude model ID |
-| `LEXPH_MAX_TOKENS` | `4096` | Max answer length |
-| `PORT` | `3333` | |
-| `HOST` | `127.0.0.1` | `0.0.0.0` to allow other devices on your network |
-
-### Project layout
-
-```
-server.js         Express server, Claude API calls, JSON storage
-public/           Frontend (index.html, app.js, style.css)
-data/             Created on first run: docs/*.pdf, chats/*.json, db.json
+```bash
+bash desktop/scripts/ci-local.sh
 ```
 
-### Limits
+Runs `cargo fmt`, `clippy` (pedantic), the file-size check, `cargo test`, the index contract tests
+against the real databases, `cargo deny`, the web check, the eval set and the DRY gate. Live tests
+call the paid API and run by hand: `LEXPH_LIVE_KEY=... cargo test -p lexph-app --test live --
+--ignored`.
 
-- Very long PDFs (hundreds of pages) or many attached at once may exceed the model's context or page limit. Split them or attach fewer.
-- The AI can still be wrong. Verify important citations against the SC E-Library, Lawphil or the Official Gazette.
+## Project layout
+
+```
+desktop/app/src-tauri   Tauri shell: composition root and IPC commands
+desktop/crates          lexph-core (domain, use cases, ports), lexph-adapters (SQLite, disk,
+                        Keychain), lexph-anthropic (Claude client), lexph-law / lexph-embed
+                        (law index and e5 search), lexph-ingest (index builder), lexph-pdf,
+                        lexph-contracts (wire shapes), lexph-testkit
+desktop/scripts         ci-local, build-dmg, dataset and model fetch, licence notices
+web/                    The UI (vanilla JS + CSS), built into the app
+contracts/              Shared fixtures and the eval question set
+docs/                   Contract, desktop plan and phase notes, install guide, screenshots
+```
+
+Licences of the bundled Rust and JS packages: `desktop/THIRD_PARTY_NOTICES` (regenerate with
+`node desktop/scripts/third-party-notices.mjs`); it ships inside the app.
+
+## History
+
+LexPH started as **Kristoff**, an Express web app and then an AWS-hosted web app. Both were retired
+on 2026-11-12 in favour of this desktop app, and the project was renamed LexPH. The old web backend
+and its Terraform were removed from the tree on 2026-12-05; they remain in git history (tag
+`v0.3.1`). Existing installs keep their data: on first launch the database file `kristoff.db` is
+renamed to `lexph.db` in place.
+
+## Limits
+
+- LexPH is a research aid, not legal advice. The AI can be wrong; verify every citation.
+- Answers that use Claude need a Claude API key with credit. Search only needs none.
+- Very long PDFs, or many attached at once, can exceed the model's context. Attach only what a
+  thread needs.
